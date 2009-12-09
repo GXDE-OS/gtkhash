@@ -1,0 +1,43 @@
+Format-Specification: http://svn.debian.org/wsvn/dep/web/deps/dep5.mdwn?op=file&rev=59
+Name: GtkHash
+Maintainer: Tristan Heaven <tristanheaven@gmail.com>
+Source: http://sourceforge.net/projects/gtkhash/files/
+
+Files: *
+Copyright: 2007-2009, Tristan Heaven <tristanheaven@gmail.com>
+License: GPL-2+
+
+Files: debian/*
+Copyright:
+ 2009, Alessio Treglia <quadrispro@ubuntu.com>
+ 2008, Nicolai Spohrer <nicolai@xeve.de>
+License: GPL-2+
+
+License: GPL-2
+
+This package was debianized by Nicolai Spohrer <nicolai@xeve.de> on
+Mon, 28 Jul 2008 14:45:29 +0200.
+
+It was downloaded from <http://gtkhash.sourceforge.net>
+
+Upstream Author: Tristan Heaven <tristanheaven@gmail.com>
+
+Copyright holder: © 2007-2008 Tristan Heaven <tristanheaven@gmail.com>
+
+License: GPL-2
+ This package is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this package; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
+ .
+X-Comment: On Debian systems, the complete text of the GNU General
+ Public License v2 can be found in `/usr/share/common-licenses/GPL-2’.

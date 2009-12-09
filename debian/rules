@@ -1,0 +1,20 @@
+#!/usr/bin/make -f
+
+PKG_DIR = debian/gtkhash
+
+%:
+	dh $@
+
+override_dh_auto_clean:
+	rm -f intltool-extract intltool-merge intltool-update
+	dh_auto_clean
+
+override_dh_installchangelogs:
+	dh_installchangelogs NEWS
+
+override_dh_makeshlibs:
+	dh_makeshlibs -Xlibgtkhash-properties
+
+override_dh_auto_install:
+	dh_auto_install
+	rm -f $(PKG_DIR)/usr/lib/nautilus/extensions-2.0/libgtkhash-properties.la

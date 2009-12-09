@@ -1,0 +1,5 @@
+gtkhash (0.3.0-1) unstable; urgency=low
+
+  * Initial release (Closes: #560213).
+
+ -- Alessio Treglia <quadrispro@ubuntu.com>  Wed, 09 Dec 2009 19:20:54 +0100
