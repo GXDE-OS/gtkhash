@@ -1,3 +1,13 @@
+gtkhash (0.3.0-2) unstable; urgency=low
+
+  * debian/control:
+    - Add Vcs-* tags.
+    - Improve runtime description (Closes: #563486).
+    - Adjust debhelper build-dependency to make backporters' life easy.
+    - Set DM-Upload-Allowed to yes.
+
+ -- Alessio Treglia <quadrispro@ubuntu.com>  Mon, 25 Jan 2010 18:49:07 +0100
+
 gtkhash (0.3.0-1) unstable; urgency=low
 
   * Initial release (Closes: #560213).
