@@ -1,0 +1,4 @@
+* Switch to GIO
+* Digest compare/check/verify (Need UI ideas)
+* Drag and drop integration
+* Multithreaded hashing
