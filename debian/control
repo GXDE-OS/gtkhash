@@ -1,8 +1,7 @@
 Source: gtkhash
 Section: utils
 Priority: optional
-Maintainer: Alessio Treglia <quadrispro@ubuntu.com>
-DM-Upload-Allowed: yes
+Maintainer: Debian QA Group <packages@qa.debian.org>
 Build-Depends: debhelper (>= 7.0.50~),
  autotools-dev,
  libmhash-dev,
