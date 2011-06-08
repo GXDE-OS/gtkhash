@@ -1,7 +1,7 @@
 Source: gtkhash
 Section: utils
 Priority: optional
-Maintainer: Debian QA Group <packages@qa.debian.org>
+Maintainer: Mònica Ramírez Arceda <monica@probeta.net> 
 Build-Depends: debhelper (>= 7.0.50~),
  autotools-dev,
  libmhash-dev,
