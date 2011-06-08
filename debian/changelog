@@ -1,3 +1,13 @@
+gtkhash (0.3.0-4) unstable; urgency=low
+
+  * Adopt the package. (Closes: #611693)
+  * Switch to 3.0 (quilt) format.
+  * Bump to Standards-Version 3.9.2. No changes required.
+  * Add Debian menu item and reduce gtkhash.xpm to 32x32 pixels.
+  * Update debian/copyright to DEP5 revision 174.
+
+ -- Mònica Ramírez Arceda <monica@probeta.net>  Wed, 08 Jun 2011 21:07:57 +0200
+
 gtkhash (0.3.0-3) unstable; urgency=low
 
   * QA upload.
