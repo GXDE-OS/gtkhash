@@ -1,0 +1,8 @@
+Description: Avoid POTFILE error for files in .pc directory.
+Author: Mònica Ramírez Arceda <monica@probeta.net>
+Last-Update: 2011-04-10
+
+--- /dev/null
++++ b/po/POTFILES.skip
+@@ -0,0 +1 @@
++.pc/add.gtk3.support.patch/src/gui.c
