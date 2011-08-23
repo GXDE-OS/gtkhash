@@ -21,4 +21,5 @@ override_dh_makeshlibs:
 
 override_dh_auto_install:
 	dh_auto_install
-	rm -f $(PKG_DIR)/usr/lib/nautilus/extensions-2.0/libgtkhash-properties.la
+	# Make sure there will be no *.la file
+	find debian -name "*.la" -delete
