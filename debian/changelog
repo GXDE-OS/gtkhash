@@ -1,3 +1,9 @@
+gtkhash (0.3.0-5) experimental; urgency=low
+
+  * Update gtk-3 and nautilus-3.
+
+ -- Mònica Ramírez Arceda <monica@probeta.net>  Mon, 22 Aug 2011 16:16:59 +0200
+
 gtkhash (0.3.0-4) unstable; urgency=low
 
   * Adopt the package. (Closes: #611693)

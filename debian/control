@@ -5,9 +5,9 @@ Maintainer: Mònica Ramírez Arceda <monica@probeta.net>
 Build-Depends: debhelper (>= 7.0.50~),
  autotools-dev,
  libmhash-dev,
- libgtk2.0-dev,
- libnautilus-extension-dev,
- libgconf2-dev,
+ libgtk-3-dev (>= 3.0.0),
+ libnautilus-extension-dev (>= 3.0),
+ libgconf2-dev(>= 2.32.0),
  intltool (>= 0.40.6)
 Homepage: http://gtkhash.sourceforge.net
 Standards-Version: 3.9.2

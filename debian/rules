@@ -1,9 +1,13 @@
 #!/usr/bin/make -f
+export DH_VERBOSE=1
 
 PKG_DIR = debian/gtkhash
 
 %:
 	dh $@
+
+override_dh_auto_configure:
+	dh_auto_configure -- --with-gtk=3.0
 
 override_dh_auto_clean:
 	rm -f intltool-extract intltool-merge intltool-update
