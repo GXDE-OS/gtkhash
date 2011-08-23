@@ -1,9 +1,9 @@
 gtkhash (0.3.0-5) experimental; urgency=low
 
-  * Update to gtk-3 and to be compatible with nautilus-3 (Closes: #637329).
+  * Update to gtk-3 and nautilus-3 (Closes: #637329).
     - debian/contol: update dependencies.
     - debian/rules: force to use GTK-3.   
-    - add.gtk3.support.patch: needed changes to use GTK-3.
+    - add.gtk3.support.patch: add needed changes to use GTK-3.
   * ignore.pc.translations.patch: Add POTFILES.skip file to avoid 
     POTFILE error for files in .pc directory. 
   * debian/source/local-options: Unapply patches after build.   

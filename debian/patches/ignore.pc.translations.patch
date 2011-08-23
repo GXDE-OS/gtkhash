@@ -1,6 +1,6 @@
 Description: Avoid POTFILE error for files in .pc directory.
 Author: Mònica Ramírez Arceda <monica@probeta.net>
-Last-Update: 2011-04-10
+Last-Update: 2011-08-22
 
 --- /dev/null
 +++ b/po/POTFILES.skip

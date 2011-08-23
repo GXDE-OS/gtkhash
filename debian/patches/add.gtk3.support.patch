@@ -1,4 +1,8 @@
-Description: Update to GTK-3.
+Description: Update to GTK-3:
+  - configure.ac, configure: adapt to use gtk2 or gtk3 with --with-gtk
+    option. Based in upstream future release: 
+    https://github.com/tristanheaven/gtkhash/commit/dc9d7bcedbf7e035f04951256680a1adc3b6cfa7#configure.ac
+  - src/gui.c: Adapt source to GTK-3.
 Author: Mònica Ramírez Arceda <monica@probeta.net>
 Last-Update: 2011-08-22
 
