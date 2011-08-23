@@ -6,7 +6,6 @@ gtkhash (0.3.0-5) experimental; urgency=low
     - add.gtk3.support.patch: add needed changes to use GTK-3.
   * ignore.pc.translations.patch: Add POTFILES.skip file to avoid 
     POTFILE error for files in .pc directory. 
-  * debian/source/local-options: Unapply patches after build.   
   * debian/rules: Make sure there will be no *.la files.
 
  -- Mònica Ramírez Arceda <monica@probeta.net>  Mon, 22 Aug 2011 16:16:59 +0200
