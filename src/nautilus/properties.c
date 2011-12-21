@@ -1,19 +1,20 @@
 /*
- *   Copyright (C) 2007-2009 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2011 Tristan Heaven <tristanheaven@gmail.com>
  *
- *   This program is free software; you can redistribute it and/or modify
+ *   This file is part of GtkHash.
+ *
+ *   GtkHash is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU General Public License as published by
- *   the Free Software Foundation; either version 2 of the License, or
+ *   the Free Software Foundation, either version 2 of the License, or
  *   (at your option) any later version.
  *
- *   This program is distributed in the hope that it will be useful,
+ *   GtkHash is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  *   GNU General Public License for more details.
  *
- *   You should have received a copy of the GNU General Public License along
- *   with this program; if not, write to the Free Software Foundation, Inc.,
- *   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ *   You should have received a copy of the GNU General Public License
+ *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -24,17 +25,27 @@
 #include <stdbool.h>
 #include <gio/gio.h>
 #include <gtk/gtk.h>
-#include <libnautilus-extension/nautilus-property-page.h>
-#include <libnautilus-extension/nautilus-property-page-provider.h>
+
+#if IN_NAUTILUS_EXTENSION
+	#include <libnautilus-extension/nautilus-property-page.h>
+	#include <libnautilus-extension/nautilus-property-page-provider.h>
+#elif IN_THUNAR_EXTENSION
+	#include <thunarx/thunarx.h>
+#endif
 
 #include "properties.h"
 #include "properties-list.h"
 #include "properties-hash.h"
 #include "properties-prefs.h"
+#include "../hash/hash-func.h"
+#include "../hash/hash-file.h"
+
+#define BUILDER_XML DATADIR "/gtkhash-properties.xml.gz"
 
 static GType page_type;
 
-static GObject *gtkhash_properties_get_object(GtkBuilder *builder, const char *name)
+static GObject *gtkhash_properties_get_object(GtkBuilder *builder,
+	const char *name)
 {
 	GObject *obj = gtk_builder_get_object(builder, name);
 	if (!obj)
@@ -45,9 +56,12 @@ static GObject *gtkhash_properties_get_object(GtkBuilder *builder, const char *n
 
 static void gtkhash_properties_busy(struct page_s *page)
 {
+	page->busy = true;
+
 	gtk_widget_set_sensitive(GTK_WIDGET(page->button_hash), false);
 	gtk_widget_set_sensitive(GTK_WIDGET(page->button_stop), true);
 	gtk_widget_set_sensitive(GTK_WIDGET(page->treeview), false);
+	gtk_widget_set_sensitive(GTK_WIDGET(page->hbox_inputs), false);
 
 	// Reset progress bar
 	gtk_progress_bar_set_fraction(page->progressbar, 0.0);
@@ -55,24 +69,48 @@ static void gtkhash_properties_busy(struct page_s *page)
 	gtk_widget_show(GTK_WIDGET(page->progressbar));
 }
 
+static void gtkhash_properties_button_hash_set_sensitive(struct page_s *page)
+{
+	bool has_enabled = false;
+
+	for (int i = 0; i < HASH_FUNCS_N; i++) {
+		if (page->hash_file.funcs[i].enabled) {
+			has_enabled = true;
+			break;
+		}
+	}
+
+	gtk_widget_set_sensitive(GTK_WIDGET(page->button_hash), has_enabled);
+}
+
+static void gtkhash_properties_entry_hmac_set_sensitive(struct page_s *page)
+{
+	bool active = gtk_toggle_button_get_active(page->togglebutton_hmac);
+
+	gtk_widget_set_sensitive(GTK_WIDGET(page->entry_hmac), active);
+}
+
 void gtkhash_properties_idle(struct page_s *page)
 {
-	if (!gtkhash_properties_hash_get_stop(page))
-		gtkhash_properties_list_update_digests(page);
+	page->busy = false;
 
 	gtk_widget_hide(GTK_WIDGET(page->progressbar));
 
-	gtk_widget_set_sensitive(GTK_WIDGET(page->treeview), true);
 	gtk_widget_set_sensitive(GTK_WIDGET(page->button_stop), false);
-	gtk_widget_set_sensitive(GTK_WIDGET(page->button_hash), true);
+	gtk_widget_set_sensitive(GTK_WIDGET(page->treeview), true);
+	gtk_widget_set_sensitive(GTK_WIDGET(page->hbox_inputs), true);
+	gtkhash_properties_entry_hmac_set_sensitive(page);
+	gtkhash_properties_button_hash_set_sensitive(page);
+
+	gtkhash_properties_list_check_digests(page);
 }
 
-static void gtkhash_properties_on_cell_toggled(struct page_s *page, char *path)
+static void gtkhash_properties_on_cell_toggled(struct page_s *page,
+	char *path_str)
 {
-	int id = gtkhash_properties_list_get_row_id(page, path);
-	page->hash.funcs[id].enabled = !page->hash.funcs[id].enabled;
-
-	gtkhash_properties_list_update_enabled(page, id);
+	gtkhash_properties_list_update_enabled(page, path_str);
+	gtkhash_properties_list_check_digests(page);
+	gtkhash_properties_button_hash_set_sensitive(page);
 }
 
 static void gtkhash_properties_on_treeview_popup_menu(struct page_s *page)
@@ -81,8 +119,8 @@ static void gtkhash_properties_on_treeview_popup_menu(struct page_s *page)
 		gtk_get_current_event_time());
 }
 
-static bool gtkhash_properties_on_treeview_button_press(struct page_s *page,
-	GdkEventButton *event)
+static bool gtkhash_properties_on_treeview_button_press_event(
+	struct page_s *page, GdkEventButton *event)
 {
 	// Right click
 	if (event->type == GDK_BUTTON_PRESS && event->button == 3) {
@@ -93,7 +131,7 @@ static bool gtkhash_properties_on_treeview_button_press(struct page_s *page,
 	return false;
 }
 
-static void gtkhash_properties_on_treeview_cursor_changed(struct page_s *page)
+static void gtkhash_properties_on_treeselection_changed(struct page_s *page)
 {
 	bool sensitive = false;
 	char *digest = gtkhash_properties_list_get_selected_digest(page);
@@ -121,36 +159,57 @@ static void gtkhash_properties_on_menuitem_show_funcs_toggled(
 	gtkhash_properties_list_refilter(page);
 }
 
+static void gtkhash_properties_on_entry_check_changed(struct page_s *page)
+{
+	gtkhash_properties_list_check_digests(page);
+}
+
+static void gtkhash_properties_on_entry_hmac_changed(struct page_s *page)
+{
+	gtkhash_hash_file_clear_digests(&page->hash_file);
+	gtkhash_properties_list_update_digests(page);
+	gtkhash_properties_list_check_digests(page);
+}
+
+static void gtkhash_properties_on_togglebutton_hmac_toggled(struct page_s *page)
+{
+	gtkhash_properties_entry_hmac_set_sensitive(page);
+	gtkhash_properties_on_entry_hmac_changed(page);
+}
+
 static void gtkhash_properties_on_button_hash_clicked(struct page_s *page)
 {
 	gtkhash_properties_busy(page);
-	gtkhash_properties_hash_clear_digests(page);
+	gtkhash_hash_file_clear_digests(&page->hash_file);
 	gtkhash_properties_list_update_digests(page);
 
-	gtkhash_properties_hash_set_stop(page, false);
-	gtkhash_properties_hash_set_state(page, HASH_STATE_INIT);
-
-	gtkhash_properties_hash_add_source(page);
+	if (gtk_toggle_button_get_active(page->togglebutton_hmac)) {
+		const uint8_t *hmac_key = (uint8_t *)gtk_entry_get_text(
+			page->entry_hmac);
+		const size_t key_size = gtk_entry_get_text_length(page->entry_hmac);
+		gtkhash_properties_hash_start(page, hmac_key, key_size);
+	} else
+		gtkhash_properties_hash_start(page, NULL, 0);
 }
 
 static void gtkhash_properties_on_button_stop_clicked(struct page_s *page)
 {
-	gtkhash_properties_hash_set_stop(page, true);
 	gtk_widget_set_sensitive(GTK_WIDGET(page->button_stop), false);
+	gtkhash_properties_hash_stop(page);
 }
 
 static void gtkhash_properties_free_page(struct page_s *page)
 {
-	gtkhash_properties_hash_set_stop(page, true);
-	while (gtkhash_properties_hash_get_state(page) != HASH_STATE_DONE ||
-		gtkhash_properties_hash_get_source(page) != 0)
-	{
-		gtk_main_iteration_do(false);
-	}
+	gtkhash_properties_hash_stop(page);
 
-	gtkhash_properties_prefs_save(page);
+	while (page->busy)
+		gtk_main_iteration();
+
+	gtkhash_properties_prefs_deinit(page);
 	gtkhash_properties_hash_deinit(page);
 	g_free(page->uri);
+	g_object_unref(page->menu);
+	g_object_unref(page->box);
 	g_free(page);
 }
 
@@ -158,7 +217,8 @@ static void gtkhash_properties_get_objects(struct page_s *page,
 	GtkBuilder *builder)
 {
 	// Main container
-	page->box = GTK_WIDGET(gtkhash_properties_get_object(builder, "vbox"));
+	page->box = GTK_WIDGET(gtkhash_properties_get_object(builder,
+		"vbox"));
 
 	// Progress bar
 	page->progressbar = GTK_PROGRESS_BAR(gtkhash_properties_get_object(builder,
@@ -167,6 +227,8 @@ static void gtkhash_properties_get_objects(struct page_s *page,
 	// Treeview
 	page->treeview = GTK_TREE_VIEW(gtkhash_properties_get_object(builder,
 		"treeview"));
+	page->treeselection = GTK_TREE_SELECTION(gtkhash_properties_get_object(builder,
+		"treeselection"));
 	page->cellrendtoggle = GTK_CELL_RENDERER_TOGGLE(gtkhash_properties_get_object(builder,
 		"cellrenderertoggle"));
 
@@ -177,6 +239,16 @@ static void gtkhash_properties_get_objects(struct page_s *page,
 		"imagemenuitem_copy"));
 	page->menuitem_show_funcs = GTK_CHECK_MENU_ITEM(gtkhash_properties_get_object(builder,
 		"checkmenuitem_show_funcs"));
+
+	// Check/MAC inputs
+	page->hbox_inputs = GTK_WIDGET(gtkhash_properties_get_object(builder,
+		"hbox_inputs"));
+	page->entry_check = GTK_ENTRY(gtkhash_properties_get_object(builder,
+		"entry_check"));
+	page->togglebutton_hmac = GTK_TOGGLE_BUTTON(gtkhash_properties_get_object(builder,
+		"togglebutton_hmac"));
+	page->entry_hmac = GTK_ENTRY(gtkhash_properties_get_object(builder,
+		"entry_hmac"));
 
 	// Buttons
 	page->button_hash = GTK_BUTTON(gtkhash_properties_get_object(builder,
@@ -197,15 +269,25 @@ static void gtkhash_properties_connect_signals(struct page_s *page)
 	g_signal_connect_swapped(page->treeview, "popup-menu",
 		G_CALLBACK(gtkhash_properties_on_treeview_popup_menu), page);
 	g_signal_connect_swapped(page->treeview, "button-press-event",
-		G_CALLBACK(gtkhash_properties_on_treeview_button_press), page);
-	g_signal_connect_swapped(page->treeview, "cursor-changed",
-		G_CALLBACK(gtkhash_properties_on_treeview_cursor_changed), page);
+		G_CALLBACK(gtkhash_properties_on_treeview_button_press_event), page);
+	g_signal_connect_swapped(page->treeselection, "changed",
+		G_CALLBACK(gtkhash_properties_on_treeselection_changed), page);
 
 	// Popup menu
 	g_signal_connect_swapped(page->menuitem_copy, "activate",
 		G_CALLBACK(gtkhash_properties_on_menuitem_copy_activate), page);
 	g_signal_connect_swapped(page->menuitem_show_funcs, "toggled",
 		G_CALLBACK(gtkhash_properties_on_menuitem_show_funcs_toggled), page);
+
+	// Check
+	g_signal_connect_swapped(page->entry_check, "changed",
+		G_CALLBACK(gtkhash_properties_on_entry_check_changed), page);
+
+	// HMAC
+	g_signal_connect_swapped(page->togglebutton_hmac, "toggled",
+		G_CALLBACK(gtkhash_properties_on_togglebutton_hmac_toggled), page);
+	g_signal_connect_swapped(page->entry_hmac, "changed",
+		G_CALLBACK(gtkhash_properties_on_entry_hmac_changed), page);
 
 	// Buttons
 	g_signal_connect_swapped(page->button_hash, "clicked",
@@ -214,28 +296,92 @@ static void gtkhash_properties_connect_signals(struct page_s *page)
 		G_CALLBACK(gtkhash_properties_on_button_stop_clicked), page);
 }
 
-static struct page_s *gtkhash_properties_new_page(char *uri)
+static char *gtkhash_properties_get_xml(const char *filename)
 {
-	GtkBuilder *builder = gtk_builder_new();
-	if (!gtk_builder_add_from_file(builder, BUILDER_XML, NULL)) {
-		g_warning("failed to read %s", BUILDER_XML);
+	GMappedFile *map = g_mapped_file_new(filename, false, NULL);
+
+	if (!map)
+		return NULL;
+
+	gsize map_len = g_mapped_file_get_length(map);
+	if (map_len == 0) {
+		g_mapped_file_unref(map);
 		return NULL;
 	}
 
-#if ENABLE_NLS
-	gtk_builder_set_translation_domain(builder, PACKAGE);
-#endif
+	const char *map_data = g_mapped_file_get_contents(map);
+	g_assert(map_data);
+
+	GInputStream *input_mem = g_memory_input_stream_new_from_data(map_data,
+		map_len, NULL);
+	GConverter *converter = G_CONVERTER(g_zlib_decompressor_new(
+		G_ZLIB_COMPRESSOR_FORMAT_GZIP));
+
+	GInputStream *input_conv = g_converter_input_stream_new(input_mem,
+		converter);
+
+	g_object_unref(input_mem);
+	g_object_unref(converter);
+
+	GString *string = g_string_new(NULL);
+
+	for (char buf[1024];;) {
+		gssize len = g_input_stream_read(input_conv, buf, 1024, NULL, NULL);
+		if (len <= 0)
+			break;
+
+		g_string_append_len(string, buf, len);
+	}
+
+	g_object_unref(input_conv);
+	g_mapped_file_unref(map);
+
+	return g_string_free(string, false);
+}
+
+static struct page_s *gtkhash_properties_new_page(char *uri)
+{
+	char *xml = gtkhash_properties_get_xml(BUILDER_XML);
+
+	if (!xml || !*xml) {
+		g_warning("failed to read \"%s\"", BUILDER_XML);
+		g_free(xml);
+		return NULL;
+	}
+
+	GtkBuilder *builder = gtk_builder_new();
+	gtk_builder_set_translation_domain(builder, GETTEXT_PACKAGE);
+
+	GError *error = NULL;
+	gtk_builder_add_from_string(builder, xml, -1, &error);
+
+	g_free(xml);
+
+	if (error) {
+		g_warning("failed to read \"%s\":\n%s", BUILDER_XML, error->message);
+		g_error_free(error);
+		g_object_unref(builder);
+		return NULL;
+	}
 
 	struct page_s *page = g_new(struct page_s, 1);
 	page->uri = uri;
+
+	gtkhash_properties_hash_init(page);
+
+	if (gtkhash_properties_hash_funcs_supported(page) == 0) {
+		g_warning("no hash functions available");
+		gtkhash_properties_hash_deinit(page);
+		g_free(page);
+		return NULL;
+	}
 
 	gtkhash_properties_get_objects(page, builder);
 	g_object_ref(page->box);
 	g_object_ref(page->menu);
 	g_object_unref(builder);
 
-	gtkhash_properties_prefs_load(page);
-	gtkhash_properties_hash_init(page);
+	gtkhash_properties_prefs_init(page);
 	gtkhash_properties_list_init(page);
 	gtkhash_properties_idle(page);
 
@@ -245,30 +391,57 @@ static struct page_s *gtkhash_properties_new_page(char *uri)
 }
 
 static GList *gtkhash_properties_get_pages(
-	G_GNUC_UNUSED NautilusPropertyPageProvider *provider, GList *files)
+#if IN_NAUTILUS_EXTENSION
+	G_GNUC_UNUSED NautilusPropertyPageProvider *provider,
+#elif IN_THUNAR_EXTENSION
+	G_GNUC_UNUSED ThunarxPropertyPageProvider *provider,
+#endif
+	GList *files)
 {
 	// Only display page for a single file
 	if (!files || files->next)
 		return NULL;
 
-	// Only display page for regular files
-	if (nautilus_file_info_get_file_type(files->data) != G_FILE_TYPE_REGULAR)
-		return NULL;
+#if IN_NAUTILUS_EXTENSION
+	GFileType type = nautilus_file_info_get_file_type(files->data);
 
 	char *uri = nautilus_file_info_get_uri(files->data);
+#elif IN_THUNAR_EXTENSION
+	GFileInfo *info = thunarx_file_info_get_file_info(files->data);
+	GFileType type = g_file_info_get_file_type(info);
+	g_object_unref(info);
+
+	char *uri = thunarx_file_info_get_uri(files->data);
+#endif
+
+	// Only display page for regular files
+	if (type != G_FILE_TYPE_REGULAR)
+		return NULL;
+
 	struct page_s *page = gtkhash_properties_new_page(uri);
 	if (!page)
 		return NULL;
 
+#if IN_NAUTILUS_EXTENSION
 	NautilusPropertyPage *ppage = nautilus_property_page_new(
 		"GtkHash::properties", gtk_label_new(_("Digests")), page->box);
+#elif IN_THUNAR_EXTENSION
+	GtkWidget *ppage = thunarx_property_page_new(_("Digests"));
+	gtk_container_add(GTK_CONTAINER(ppage), page->box);
+#endif
 
 	GList *pages = g_list_append(NULL, ppage);
 
 	return pages;
 }
 
-static void gtkhash_properties_iface_init(NautilusPropertyPageProviderIface *iface)
+static void gtkhash_properties_iface_init(
+#if IN_NAUTILUS_EXTENSION
+	NautilusPropertyPageProviderIface *iface
+#elif IN_THUNAR_EXTENSION
+	ThunarxPropertyPageProviderIface *iface
+#endif
+	)
 {
 	iface->get_pages = gtkhash_properties_get_pages;
 }
@@ -298,24 +471,50 @@ static void gtkhash_properties_register_type(GTypeModule *module)
 	};
 
 	g_type_module_add_interface(module, page_type,
-		NAUTILUS_TYPE_PROPERTY_PAGE_PROVIDER, &iface_info);
+#if IN_NAUTILUS_EXTENSION
+		NAUTILUS_TYPE_PROPERTY_PAGE_PROVIDER,
+#elif IN_THUNAR_EXTENSION
+		THUNARX_TYPE_PROPERTY_PAGE_PROVIDER,
+#endif
+		&iface_info);
 }
 
-void nautilus_module_initialize(GTypeModule *module)
+#if __GNUC__
+	#define PUBLIC __attribute__((visibility("default")))
+#else
+	#define PUBLIC G_MODULE_EXPORT
+#endif
+
+#if IN_NAUTILUS_EXTENSION
+PUBLIC void nautilus_module_initialize(GTypeModule *module)
+#elif IN_THUNAR_EXTENSION
+PUBLIC void thunar_extension_initialize(GTypeModule *module);
+PUBLIC void thunar_extension_initialize(GTypeModule *module)
+#endif
 {
 	gtkhash_properties_register_type(module);
 
 #if ENABLE_NLS
-	bindtextdomain(PACKAGE, LOCALEDIR);
+	bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
 	bind_textdomain_codeset(PACKAGE, "UTF-8");
 #endif
 }
 
-void nautilus_module_shutdown(void)
+#if IN_NAUTILUS_EXTENSION
+PUBLIC void nautilus_module_shutdown(void)
+#elif IN_THUNAR_EXTENSION
+PUBLIC void thunar_extension_shutdown(void);
+PUBLIC void thunar_extension_shutdown(void)
+#endif
 {
 }
 
-void nautilus_module_list_types(const GType **types, int *num_types)
+#if IN_NAUTILUS_EXTENSION
+PUBLIC void nautilus_module_list_types(const GType **types, int *num_types)
+#elif IN_THUNAR_EXTENSION
+PUBLIC void thunar_extension_list_types(const GType **types, int *num_types);
+PUBLIC void thunar_extension_list_types(const GType **types, int *num_types)
+#endif
 {
 	static GType type_list[1];
 

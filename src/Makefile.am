@@ -1,8 +1,14 @@
-SUBDIRS = mutils
+SUBDIRS = hash
 
 if ENABLE_NAUTILUS
 SUBDIRS += nautilus
 endif
+
+if ENABLE_THUNAR
+SUBDIRS += thunar
+endif
+
+if ENABLE_GTKHASH
 
 bin_PROGRAMS = gtkhash
 
@@ -15,8 +21,12 @@ gtkhash_SOURCES = \
 	prefs.c prefs.h
 
 gtkhash_CPPFLAGS = \
-	$(GTK_CFLAGS) \
-	-DBUILDER_XML="\"$(pkgdatadir)/gtkhash.xml\"" \
+	$(GTHREAD_CFLAGS) $(GTK_CFLAGS) \
+	-DDATADIR="\"$(pkgdatadir)\"" \
 	-DLOCALEDIR="\"$(localedir)\""
 
-gtkhash_LDADD = $(MHASH_LIBS) $(GTK_LIBS)
+gtkhash_CFLAGS = $(GTKHASH_CFLAGS)
+
+gtkhash_LDADD = hash/hash.la $(GTHREAD_LIBS) $(GTK_LIBS)
+
+endif

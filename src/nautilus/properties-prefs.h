@@ -1,25 +1,28 @@
 /*
- *   Copyright (C) 2007-2009 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2011 Tristan Heaven <tristanheaven@gmail.com>
  *
- *   This program is free software; you can redistribute it and/or modify
+ *   This file is part of GtkHash.
+ *
+ *   GtkHash is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU General Public License as published by
- *   the Free Software Foundation; either version 2 of the License, or
+ *   the Free Software Foundation, either version 2 of the License, or
  *   (at your option) any later version.
  *
- *   This program is distributed in the hope that it will be useful,
+ *   GtkHash is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  *   GNU General Public License for more details.
  *
- *   You should have received a copy of the GNU General Public License along
- *   with this program; if not, write to the Free Software Foundation, Inc.,
- *   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ *   You should have received a copy of the GNU General Public License
+ *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef _PROPERTIES_PREFS_H_
-#define _PROPERTIES_PREFS_H_
+#ifndef GTKHASH_NAUTILUS_PROPERTIES_PREFS_H
+#define GTKHASH_NAUTILUS_PROPERTIES_PREFS_H
 
-void gtkhash_properties_prefs_load(struct page_s *page);
-void gtkhash_properties_prefs_save(struct page_s *page);
+#include "properties.h"
 
-#endif // _PROPERTIES_PREFS_H_
+void gtkhash_properties_prefs_init(struct page_s *page);
+void gtkhash_properties_prefs_deinit(struct page_s *page);
+
+#endif

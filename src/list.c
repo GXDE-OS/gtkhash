@@ -1,19 +1,20 @@
 /*
- *   Copyright (C) 2007-2009 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2011 Tristan Heaven <tristanheaven@gmail.com>
  *
- *   This program is free software; you can redistribute it and/or modify
+ *   This file is part of GtkHash.
+ *
+ *   GtkHash is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU General Public License as published by
- *   the Free Software Foundation; either version 2 of the License, or
+ *   the Free Software Foundation, either version 2 of the License, or
  *   (at your option) any later version.
  *
- *   This program is distributed in the hope that it will be useful,
+ *   GtkHash is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  *   GNU General Public License for more details.
  *
- *   You should have received a copy of the GNU General Public License along
- *   with this program; if not, write to the Free Software Foundation, Inc.,
- *   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ *   You should have received a copy of the GNU General Public License
+ *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -23,6 +24,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <string.h>
+#include <gio/gio.h>
 #include <gtk/gtk.h>
 
 #include "list.h"
@@ -30,102 +32,118 @@
 #include "hash.h"
 #include "gui.h"
 
-#define COL_N (COL_HASH + HASH_N)
+#define COL_N (COL_HASH + HASH_FUNCS_N)
 
 enum {
-	COL_PATH,
-	COL_BASENAME,
+	COL_FILE,
 	COL_HASH
 };
 
-static struct {
-	GtkTreeView *view;
-	GtkTreeModel *model;
-	GtkListStore *store;
-} list;
+// Returns the row number with matching uri or -1 if not found
+static int list_find_row(const char *uri)
+{
+	g_assert(uri);
+
+	GtkTreeIter iter;
+
+	GFile *file = g_file_new_for_uri(uri);
+	char *pname = g_file_get_parse_name(file);
+	g_object_unref(file);
+
+	if (gtk_tree_model_get_iter_first(gui.treemodel, &iter)) {
+		int row = 0;
+		do {
+			GValue value;
+			value.g_type = 0;
+			gtk_tree_model_get_value(gui.treemodel, &iter, COL_FILE, &value);
+			const char *string = g_value_get_string(&value);
+
+			if (strcmp(string, pname) == 0) {
+				g_free(pname);
+				g_value_unset(&value);
+				return row;
+			} else {
+				g_value_unset(&value);
+				row++;
+			}
+		} while (gtk_tree_model_iter_next(gui.treemodel, &iter));
+	}
+
+	g_free(pname);
+
+	return -1;
+}
 
 void list_init(void)
 {
-	list.view = GTK_TREE_VIEW(gui_get_widget("treeview"));
 	GType types[COL_N];
-	GtkTreeViewColumn *col;
 
-	gtk_tree_selection_set_mode(gtk_tree_view_get_selection(list.view),
-		GTK_SELECTION_MULTIPLE);
-
-	gtk_tree_view_insert_column_with_attributes(list.view, -1, _("Path"),
-		gtk_cell_renderer_text_new(), "text", COL_PATH, NULL);
-	// TODO: Make this configurable
-	col = gtk_tree_view_get_column(list.view, COL_PATH);
-	gtk_tree_view_column_set_visible(col, false);
-
-	gtk_tree_view_insert_column_with_attributes(list.view, -1, _("Filename"),
-		gtk_cell_renderer_text_new(), "text", COL_BASENAME, NULL);
-
-	for (int i = 0; i < HASH_N; i++)
-		gtk_tree_view_insert_column_with_attributes(list.view, -1, hash[i].name,
-			gtk_cell_renderer_text_new(), "text", COL_HASH + i, NULL);
+	for (int i = 0; i < HASH_FUNCS_N; i++) {
+		gtk_tree_view_insert_column_with_attributes(gui.treeview, -1,
+			hash.funcs[i].name, gtk_cell_renderer_text_new(),
+			"text", COL_HASH + i, NULL);
+	}
 
 	for (int i = 0; i < COL_N; i++) {
 		types[i] = G_TYPE_STRING;
-		col = gtk_tree_view_get_column(list.view, i);
+		GtkTreeViewColumn *col = gtk_tree_view_get_column(gui.treeview, i);
 		gtk_tree_view_column_set_resizable(col, true);
 	}
 
-	list.store = gtk_list_store_newv(COL_N, types);
-	list.model = GTK_TREE_MODEL(list.store);
+	gui.liststore = gtk_list_store_newv(COL_N, types);
+	gui.treemodel = GTK_TREE_MODEL(gui.liststore);
 
-	gtk_tree_view_set_model(list.view, list.model);
+	gtk_tree_view_set_model(gui.treeview, gui.treemodel);
+
+	gtk_tree_selection_set_mode(gui.treeselection, GTK_SELECTION_MULTIPLE);
+
+	const GtkTargetEntry targets[] = {
+		{ (char *)"text/uri-list", 0, 0 }
+	};
+	gtk_drag_dest_set(GTK_WIDGET(gui.treeview), GTK_DEST_DEFAULT_ALL, targets,
+		G_N_ELEMENTS(targets), GDK_ACTION_COPY);
 }
 
 void list_update(void)
 {
-	GtkTreeViewColumn *col;
-	bool active;
-
-	for (int i = 0; i < HASH_N; i++) {
-		col = gtk_tree_view_get_column(list.view, COL_HASH + i);
-		active = gtk_toggle_button_get_active(hash[i].button);
+	for (int i = 0; i < HASH_FUNCS_N; i++) {
+		GtkTreeViewColumn *col = gtk_tree_view_get_column(gui.treeview,
+			COL_HASH + i);
+		bool active = hash.funcs[i].enabled;
 		gtk_tree_view_column_set_visible(col, active);
 	}
-
-	list_clear_digests();
 }
 
-void list_append_row(const char *path)
+void list_append_row(const char *uri)
 {
-	GtkTreeIter iter;
+	g_assert(uri);
 
-	if (!file_exists(path) || (list_find_row(path) >= 0))
+	GFile *file = g_file_new_for_uri(uri);
+	char *pname = g_file_get_parse_name(file);
+	g_object_unref(file);
+
+	if (list_find_row(pname) >= 0)
 		return;
 
-	// New row
-	gtk_list_store_append(list.store, &iter);
+	gtk_list_store_insert_with_values(gui.liststore, NULL, G_MAXINT,
+		COL_FILE, pname, -1);
+	g_free(pname);
 
-	// Set path
-	gtk_list_store_set(list.store, &iter, COL_PATH, path, -1);
-
-	// Set filename
-	char *basename = g_path_get_basename(path);
-	gtk_list_store_set(list.store, &iter, COL_BASENAME, basename, -1);
-	g_free(basename);
-
-	gtk_widget_set_sensitive(gui_get_widget("button_hash"), true);
-
-	gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(
-		gui_get_object("radiomenuitem_file_list")), true);
-
-	list_clear_digests();
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.toolbutton_clear), true);
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.menuitem_treeview_clear), true);
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.button_hash), true);
+	gtk_widget_grab_focus(GTK_WIDGET(gui.button_hash));
 }
 
 void list_remove_selection(void)
 {
-	GtkTreeSelection *selection = gtk_tree_view_get_selection(list.view);
-	GList *rows = gtk_tree_selection_get_selected_rows(selection, &list.model);
+	GList *rows = gtk_tree_selection_get_selected_rows(gui.treeselection,
+		&gui.treemodel);
 
 	for (GList *i = rows; i != NULL; i = i->next) {
 		GtkTreePath *path = i->data;
-		GtkTreeRowReference *ref = gtk_tree_row_reference_new(list.model, i->data);
+		GtkTreeRowReference *ref = gtk_tree_row_reference_new(gui.treemodel,
+			i->data);
 		i->data = ref;
 		gtk_tree_path_free(path);
 	}
@@ -135,70 +153,56 @@ void list_remove_selection(void)
 		GtkTreePath *path = gtk_tree_row_reference_get_path(ref);
 		GtkTreeIter iter;
 
-		if (gtk_tree_model_get_iter(list.model, &iter, path))
-			gtk_list_store_remove(list.store, &iter);
+		if (gtk_tree_model_get_iter(gui.treemodel, &iter, path))
+			gtk_list_store_remove(gui.liststore, &iter);
 
 		gtk_tree_path_free(path);
 		gtk_tree_row_reference_free(ref);
 	}
 
 	g_list_free(rows);
+
+	if (list_count_rows() == 0) {
+		gtk_widget_set_sensitive(GTK_WIDGET(gui.toolbutton_clear), false);
+		gtk_widget_set_sensitive(GTK_WIDGET(gui.menuitem_treeview_clear), false);
+		gtk_widget_set_sensitive(GTK_WIDGET(gui.button_hash), false);
+	}
 }
 
-char *list_get_path(const int row)
+char *list_get_uri(const unsigned int row)
 {
+	g_assert(row <= list_count_rows());
+
 	GtkTreeIter iter;
-	char *path;
 	GValue value;
 	value.g_type = 0;
 
-	if (!gtk_tree_model_get_iter_first(list.model, &iter))
+	if (!gtk_tree_model_get_iter_first(gui.treemodel, &iter))
 		return NULL;
 
-	for (int i = 0; i < row; i++)
-		gtk_tree_model_iter_next(list.model, &iter);
+	for (unsigned int i = 0; i < row; i++)
+		gtk_tree_model_iter_next(gui.treemodel, &iter);
 
-	gtk_tree_model_get_value(list.model, &iter, COL_PATH, &value);
-	path = g_strdup(g_value_get_string(&value));
+	gtk_tree_model_get_value(gui.treemodel, &iter, COL_FILE, &value);
+	GFile *file = g_file_parse_name(g_value_get_string(&value));
 	g_value_unset(&value);
 
-	return path;
+	char *uri = g_file_get_uri(file);
+	g_object_unref(file);
+
+	return uri;
 }
 
-char *list_get_basename(const int row)
+GSList *list_get_all_uris(void)
 {
-	char *path, *basename;
+	GSList *uris = NULL;
 
-	path = list_get_path(row);
-	basename = g_path_get_basename(path);
-	g_free(path);
-
-	return basename;
-}
-
-// Returns the row number containing path or -1 if not found
-int list_find_row(const char *path)
-{
-	GtkTreeIter iter;
-
-	if (gtk_tree_model_get_iter_first(list.model, &iter)) {
-		int row = 0;
-		do {
-			GValue value;
-			value.g_type = 0;
-			gtk_tree_model_get_value(list.model, &iter, COL_PATH, &value);
-			const char *string = g_value_get_string(&value);
-			if (strcmp(string, path) == 0) {
-				g_value_unset(&value);
-				return row;
-			} else {
-				g_value_unset(&value);
-				row++;
-			}
-		} while (gtk_tree_model_iter_next(list.model, &iter));
+	for (unsigned int i = 0; i < list_count_rows(); i++) {
+		char *uri = list_get_uri(i);
+		uris = g_slist_prepend(uris, uri);
 	}
 
-	return -1;
+	return g_slist_reverse(uris);;
 }
 
 unsigned int list_count_rows(void)
@@ -206,64 +210,91 @@ unsigned int list_count_rows(void)
 	GtkTreeIter iter;
 	unsigned int count = 0;
 
-	if (gtk_tree_model_get_iter_first(list.model, &iter)) {
+	if (gtk_tree_model_get_iter_first(gui.treemodel, &iter)) {
 		count++;
-		while(gtk_tree_model_iter_next(list.model, &iter))
+		while(gtk_tree_model_iter_next(gui.treemodel, &iter))
 			count++;
 	}
 
 	return count;
 }
 
-void list_set_digest(const char *path, const int id, const char *digest)
+void list_set_digest(const char *uri, const enum hash_func_e id,
+	const char *digest)
 {
-	GtkTreeIter iter;
-	int row = list_find_row(path);
+	g_assert(uri);
+	g_assert(HASH_FUNC_IS_VALID(id));
 
-	if (!gtk_tree_model_get_iter_first(list.model, &iter))
+	GtkTreeIter iter;
+	int row = list_find_row(uri);
+	g_assert (row >= 0);
+
+	if (!gtk_tree_model_get_iter_first(gui.treemodel, &iter))
 		return;
 
 	for (int i = 0; i < row; i++)
-		gtk_tree_model_iter_next(list.model, &iter);
+		gtk_tree_model_iter_next(gui.treemodel, &iter);
 
-	gtk_list_store_set(list.store, &iter, COL_HASH + id, digest, -1);
+	gtk_list_store_set(gui.liststore, &iter, COL_HASH + id, digest, -1);
 }
 
-char *list_get_digest(const int row, const int id)
+char *list_get_digest(const unsigned int row, const enum hash_func_e id)
 {
+	g_assert(row <= list_count_rows());
+	g_assert(HASH_FUNC_IS_VALID(id));
+
 	GtkTreeIter iter;
 	char *digest;
 	GValue value;
 	value.g_type = 0;
 
-	if (!gtk_tree_model_get_iter_first(list.model, &iter))
+	if (!gtk_tree_model_get_iter_first(gui.treemodel, &iter))
 		return NULL;
 
-	for (int i = 0; i < row; i++)
-		gtk_tree_model_iter_next(list.model, &iter);
+	for (unsigned int i = 0; i < row; i++)
+		gtk_tree_model_iter_next(gui.treemodel, &iter);
 
-	gtk_tree_model_get_value(list.model, &iter, COL_HASH + id, &value);
+	gtk_tree_model_get_value(gui.treemodel, &iter, COL_HASH + id, &value);
 	digest = g_strdup(g_value_get_string(&value));
 	g_value_unset(&value);
 
 	return digest;
 }
 
+char *list_get_selected_digest(const enum hash_func_e id)
+{
+	GList *rows = gtk_tree_selection_get_selected_rows(gui.treeselection,
+		&gui.treemodel);
+
+	// Should only have one row selected
+	g_assert(!rows->next);
+
+	GtkTreePath *path = rows->data;
+	unsigned int row = *gtk_tree_path_get_indices(path);
+
+	gtk_tree_path_free(path);
+	g_list_free(rows);
+
+	return list_get_digest(row, id);
+}
+
 void list_clear_digests(void)
 {
 	GtkTreeIter iter;
 
-	if (!gtk_tree_model_get_iter_first(list.model, &iter))
+	if (!gtk_tree_model_get_iter_first(gui.treemodel, &iter))
 		return;
 
 	do {
-		for (int i = 0; i < HASH_N; i++)
-			gtk_list_store_set(list.store, &iter, COL_HASH + i, "", -1);
-	} while (gtk_tree_model_iter_next(list.model, &iter));
+		for (int i = 0; i < HASH_FUNCS_N; i++)
+			gtk_list_store_set(gui.liststore, &iter, COL_HASH + i, "", -1);
+	} while (gtk_tree_model_iter_next(gui.treemodel, &iter));
 }
 
 void list_clear(void)
 {
-	gtk_list_store_clear(list.store);
-	gtk_widget_set_sensitive(gui_get_widget("button_hash"), false);
+	gtk_list_store_clear(gui.liststore);
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.toolbutton_clear), false);
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.menuitem_treeview_clear), false);
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.button_hash), false);
 }

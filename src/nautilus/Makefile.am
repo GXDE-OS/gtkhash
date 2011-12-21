@@ -8,11 +8,12 @@ libgtkhash_properties_la_SOURCES = \
 	properties-prefs.c properties-prefs.h
 
 libgtkhash_properties_la_CPPFLAGS = \
-	$(NAUTILUS_CFLAGS) $(GTK_CFLAGS) $(GCONF_CFLAGS) \
-	-DBUILDER_XML="\"$(pkgdatadir)/nautilus/gtkhash-properties.xml\"" \
+	$(NAUTILUS_CFLAGS) \
+	-DDATADIR="\"$(pkgdatadir)/nautilus\"" \
 	-DLOCALEDIR="\"$(localedir)\"" \
-	-DG_LOG_DOMAIN=\"$(PACKAGE_NAME)\" \
-	-I$(srcdir)/.. # For mhash_config.h
+	-DIN_NAUTILUS_EXTENSION=1
+
+libgtkhash_properties_la_CFLAGS = $(GTKHASH_CFLAGS)
 
 libgtkhash_properties_la_LDFLAGS = \
 	-avoid-version \
@@ -21,4 +22,4 @@ libgtkhash_properties_la_LDFLAGS = \
 	-shared
 
 libgtkhash_properties_la_LIBADD = \
-	$(NAUTILUS_LIBS) $(GTK_LIBS) $(MHASH_LIBS) $(GCONF_LIBS)
+	../hash/hash.la $(NAUTILUS_LIBS)

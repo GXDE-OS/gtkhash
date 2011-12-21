@@ -1,19 +1,20 @@
 /*
- *   Copyright (C) 2007-2009 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2011 Tristan Heaven <tristanheaven@gmail.com>
  *
- *   This program is free software; you can redistribute it and/or modify
+ *   This file is part of GtkHash.
+ *
+ *   GtkHash is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU General Public License as published by
- *   the Free Software Foundation; either version 2 of the License, or
+ *   the Free Software Foundation, either version 2 of the License, or
  *   (at your option) any later version.
  *
- *   This program is distributed in the hope that it will be useful,
+ *   GtkHash is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  *   GNU General Public License for more details.
  *
- *   You should have received a copy of the GNU General Public License along
- *   with this program; if not, write to the Free Software Foundation, Inc.,
- *   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ *   You should have received a copy of the GNU General Public License
+ *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -23,137 +24,193 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <gtk/gtk.h>
-#include <mhash.h>
 
 #include "hash.h"
 #include "main.h"
 #include "gui.h"
 #include "list.h"
+#include "hash/hash-func.h"
+#include "hash/hash-string.h"
+#include "hash/hash-file.h"
 
-#define BUFFER_SIZE 4096 // File reading buffer
-#define PROGRESS_UPDATE 1024 // Reads between progress bar updates
+struct hash_s hash;
 
-struct hash_s hash[HASH_N] = {
-	{ .type = MHASH_MD2,		.name = "MD2" },
-	{ .type = MHASH_MD4,		.name = "MD4" },
-	{ .type = MHASH_MD5,		.name = "MD5" },
-	{ .type = MHASH_SHA1,		.name = "SHA1" },
-	{ .type = MHASH_SHA224,		.name = "SHA224" },
-	{ .type = MHASH_SHA256,		.name = "SHA256" },
-	{ .type = MHASH_SHA384,		.name = "SHA384" },
-	{ .type = MHASH_SHA512,		.name = "SHA512" },
-	{ .type = MHASH_RIPEMD128,	.name = "RIPEMD128" },
-	{ .type = MHASH_RIPEMD160,	.name = "RIPEMD160" },
-	{ .type = MHASH_RIPEMD256,	.name = "RIPEMD256" },
-	{ .type = MHASH_RIPEMD320,	.name = "RIPEMD320" },
-	{ .type = MHASH_HAVAL128,	.name = "HAVAL128" },
-	{ .type = MHASH_HAVAL160,	.name = "HAVAL160" },
-	{ .type = MHASH_HAVAL192,	.name = "HAVAL192" },
-	{ .type = MHASH_HAVAL224,	.name = "HAVAL224" },
-	{ .type = MHASH_HAVAL256,	.name = "HAVAL256" },
-	{ .type = MHASH_TIGER128,	.name = "TIGER128" },
-	{ .type = MHASH_TIGER160,	.name = "TIGER160" },
-	{ .type = MHASH_TIGER192,	.name = "TIGER192" },
-	{ .type = MHASH_GOST,		.name = "GOST" },
-	{ .type = MHASH_WHIRLPOOL,	.name = "WHIRLPOOL" },
-	{ .type = MHASH_SNEFRU128,	.name = "SNEFRU128" },
-	{ .type = MHASH_SNEFRU256,	.name = "SNEFRU256" },
-	{ .type = MHASH_CRC32,		.name = "CRC32" },
-	{ .type = MHASH_CRC32B,		.name = "CRC32B" },
-	{ .type = MHASH_ADLER32,	.name = "ADLER32" }
+static struct {
+	GSList *uris;
+	struct hash_file_s file_data;
+} hash_priv = {
+	.uris = NULL,
 };
 
-static void hash_init(const int id)
+void gtkhash_hash_string_finish_cb(const enum hash_func_e id,
+	const char *digest)
 {
-	hash[id].thread = mhash_init(hash[id].type);
-	g_assert(hash[id].thread != MHASH_FAILED);
+	gtk_entry_set_text(gui.hash_widgets[id].entry_text, digest);
+	gui_check_digests();
 }
 
-static char *hash_end(const int id)
+void gtkhash_hash_file_report_cb(G_GNUC_UNUSED void *data, goffset file_size,
+	goffset total_read, GTimer *timer)
 {
-	unsigned char *bin = mhash_end_m(hash[id].thread, g_malloc);
-	GString *digest = g_string_sized_new(128);
+	gdk_threads_enter();
 
-	for (unsigned int i = 0; i < mhash_get_block_size(hash[id].type); i++)
-		g_string_append_printf(digest, "%.2x", bin[i]);
+	gtk_progress_bar_set_fraction(gui.progressbar,
+		(double)total_read /
+		(double)file_size);
 
-	g_free(bin);
+	double elapsed = g_timer_elapsed(timer, NULL);
+	if (elapsed <= 1)
+		goto out;
 
-	return g_string_free(digest, false);
+	// Update progressbar text...
+	unsigned int s = elapsed / total_read * (file_size - total_read);
+#if ((GLIB_MAJOR_VERSION == 2) && (GLIB_MINOR_VERSION < 30))
+	char *total_read_str = g_format_size_for_display(total_read);
+	char *file_size_str = g_format_size_for_display(file_size);
+	char *speed_str = g_format_size_for_display(total_read / elapsed);
+#else
+	char *total_read_str = g_format_size(total_read);
+	char *file_size_str = g_format_size(file_size);
+	char *speed_str = g_format_size(total_read / elapsed);
+#endif
+	char *text;
+	if (s > 60) {
+		unsigned int m = s / 60;
+		if (m == 1)
+			text = g_strdup_printf(_("%s of %s - 1 minute left (%s/sec)"),
+				total_read_str, file_size_str, speed_str);
+		else
+			text = g_strdup_printf(_("%s of %s - %u minutes left (%s/sec)"),
+				total_read_str, file_size_str, m, speed_str);
+	} else {
+		if (s == 1)
+			text = g_strdup_printf(_("%s of %s - 1 second left (%s/sec)"),
+				total_read_str, file_size_str, speed_str);
+		else
+			text = g_strdup_printf(_("%s of %s - %u seconds left (%s/sec)"),
+				total_read_str, file_size_str, s, speed_str);
+	}
+	gtk_progress_bar_set_text(gui.progressbar, text);
+	g_free(text);
+	g_free(speed_str);
+	g_free(file_size_str);
+	g_free(total_read_str);
+
+out:
+	gdk_threads_leave();
 }
 
-char *hash_string(const char *string, const int id)
+void gtkhash_hash_file_finish_cb(G_GNUC_UNUSED void *data)
 {
-	hash_init(id);
+	gdk_threads_enter();
 
-	// Hash all at once
-	mhash(hash[id].thread, string, strlen(string));
-
-	return hash_end(id);
-}
-
-bool hash_file(const char *filename)
-{
-	char *digest;
-	char buffer[BUFFER_SIZE];
-	GIOChannel *file;
-	unsigned int filesize, done = 0;
-	GtkProgressBar *progress = GTK_PROGRESS_BAR(gui_get_widget("progressbar"));
-
-	for (int i = 0; i < HASH_N; i++)
-		if (gtk_toggle_button_get_active(hash[i].button))
-			hash_init(i);
-
-	file = g_io_channel_new_file(filename, "r", NULL);
-	g_assert(file);
-	g_io_channel_set_encoding(file, NULL, NULL);
-	filesize = get_filesize(filename);
-
-	for (gsize just_read = 0; !hash_stop; done++) {
-		g_io_channel_read_chars(file, buffer, BUFFER_SIZE, &just_read, NULL);
-
-		if (G_UNLIKELY(!just_read))
-			break; // All done!
-
-		for (int i = 0; i < HASH_N; i++)
-			if (gtk_toggle_button_get_active(hash[i].button)) {
-				mhash(hash[i].thread, buffer, just_read);
-				gtk_main_iteration_do(false);
+	switch (gui_get_view()) {
+		case GUI_VIEW_FILE: {
+			for (int i = 0; i < HASH_FUNCS_N; i++) {
+				const char *digest = gtkhash_hash_func_get_digest(&hash.funcs[i],
+					gui_get_digest_format());
+				gtk_entry_set_text(gui.hash_widgets[i].entry_file, digest);
 			}
 
-		if (!(done % PROGRESS_UPDATE)) {
-			// Update progress bar
-			if (filesize)
-				gtk_progress_bar_set_fraction(progress,
-					(double)done * BUFFER_SIZE / filesize);
-			else
-				gtk_progress_bar_pulse(progress);
+			break;
 		}
-	}
-	g_io_channel_unref(file);
+		case GUI_VIEW_FILE_LIST: {
+			g_assert(hash_priv.uris);
+			g_assert(hash_priv.uris->data);
 
-	if (hash_stop) {
-		for (int i = 0; i < HASH_N; i++) {
-			if (gtk_toggle_button_get_active(hash[i].button))
-				g_free(hash_end(i));
-		}
-		hash_stop = false;
-		return false;
-	}
+			for (int i = 0; i < HASH_FUNCS_N; i++) {
+				const char *digest = gtkhash_hash_func_get_digest(&hash.funcs[i],
+					gui_get_digest_format());
+				list_set_digest(hash_priv.uris->data, i, digest);
+			}
 
-	for (int i = 0; i < HASH_N; i++) {
-		if (gtk_toggle_button_get_active(hash[i].button)) {
-			digest = hash_end(i);
-			if (gui_view() == VIEW_FILE)
-				gtk_entry_set_text(hash[i].entry, digest);
-			else if (gui_view() == VIEW_FILE_LIST) {
-				list_set_digest(filename, i, digest);
-			} else
-				g_assert_not_reached();
-			g_free(digest);
+			g_free(hash_priv.uris->data);
+			hash_priv.uris = g_slist_delete_link(hash_priv.uris, hash_priv.uris);
+			if (hash_priv.uris) {
+				hash_file_start(hash_priv.uris->data);
+				goto out;
+			}
+
+			break;
 		}
+		default:
+			g_assert_not_reached();
 	}
 
-	return true;
+	gui_set_state(GUI_STATE_IDLE);
+	gui_check_digests();
+
+out:
+	gdk_threads_leave();
+}
+
+void gtkhash_hash_file_stop_cb(G_GNUC_UNUSED void *data)
+{
+	gdk_threads_enter();
+
+	if (hash_priv.uris) {
+		g_slist_free_full(hash_priv.uris, g_free);
+		hash_priv.uris = NULL;
+	}
+
+	gui_set_state(GUI_STATE_IDLE);
+
+	gdk_threads_leave();
+}
+
+void hash_file_start(const char *uri)
+{
+	size_t key_size = 0;
+	const uint8_t *hmac_key = gui_get_hmac_key(&key_size);
+
+	if (gui_get_view() == GUI_VIEW_FILE)
+		gtkhash_hash_file_clear_digests(&hash_priv.file_data);
+
+	gtkhash_hash_file(&hash_priv.file_data, uri, hmac_key, key_size);
+}
+
+void hash_file_list_start(void)
+{
+	g_assert(!hash_priv.uris);
+
+	gtkhash_hash_file_clear_digests(&hash_priv.file_data);
+
+	hash_priv.uris = list_get_all_uris();
+	g_assert(hash_priv.uris);
+
+	hash_file_start(hash_priv.uris->data);
+}
+
+void hash_file_stop(void)
+{
+	gtkhash_hash_file_cancel(&hash_priv.file_data);
+}
+
+void hash_string(void)
+{
+	const char *str = gtk_entry_get_text(gui.entry_text);
+	const enum digest_format_e digest_format = gui_get_digest_format();
+	size_t key_size = 0;
+	const uint8_t *hmac_key = gui_get_hmac_key(&key_size);
+
+	gtkhash_hash_string(hash.funcs, str, digest_format, hmac_key, key_size);
+}
+
+void hash_init(void)
+{
+	gtkhash_hash_func_init_all(hash.funcs);
+	gtkhash_hash_file_init(&hash_priv.file_data, hash.funcs, NULL);
+}
+
+void hash_deinit(void)
+{
+	gtkhash_hash_file_deinit(&hash_priv.file_data);
+	gtkhash_hash_func_deinit_all(hash.funcs);
+
+	if (hash_priv.uris) {
+		g_slist_free_full(hash_priv.uris, g_free);
+		hash_priv.uris = NULL;
+	}
 }

@@ -1,55 +1,37 @@
 /*
- *   Copyright (C) 2007-2009 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2011 Tristan Heaven <tristanheaven@gmail.com>
  *
- *   This program is free software; you can redistribute it and/or modify
+ *   This file is part of GtkHash.
+ *
+ *   GtkHash is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU General Public License as published by
- *   the Free Software Foundation; either version 2 of the License, or
+ *   the Free Software Foundation, either version 2 of the License, or
  *   (at your option) any later version.
  *
- *   This program is distributed in the hope that it will be useful,
+ *   GtkHash is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  *   GNU General Public License for more details.
  *
- *   You should have received a copy of the GNU General Public License along
- *   with this program; if not, write to the Free Software Foundation, Inc.,
- *   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ *   You should have received a copy of the GNU General Public License
+ *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef _HASH_H_
-#define _HASH_H_
+#ifndef GTKHASH_HASH_H
+#define GTKHASH_HASH_H
 
-#include <stdbool.h>
-#include <gtk/gtk.h>
-#include <mhash.h>
+#include "hash/hash-func.h"
+#include "hash/hash-file.h"
 
-// Supported hash functions
-enum {
-	MD2, MD4, MD5,
-	SHA1, SHA224, SHA256, SHA384, SHA512,
-	RIPEMD128, RIPEMD160, RIPEMD256, RIPEMD320,
-	HAVAL128, HAVAL160, HAVAL192, HAVAL224, HAVAL256,
-	TIGER128, TIGER160, TIGER192,
-	GOST,
-	WHIRLPOOL,
-	SNEFRU128, SNEFRU256,
-	CRC32, CRC32B,
-	ADLER32,
-	HASH_N
-};
+extern struct hash_s {
+	struct hash_func_s funcs[HASH_FUNCS_N];
+} hash;
 
-struct hash_s {
-	const hashid type; // mhash id
-	const char *name;
-	MHASH thread;
-	GtkToggleButton *button;
-	GtkLabel *label;
-	GtkEntry *entry;
-} hash[HASH_N];
+void hash_file_start(const char *uri);
+void hash_file_list_start(void);
+void hash_file_stop(void);
+void hash_string(void);
+void hash_init(void);
+void hash_deinit(void);
 
-bool hash_stop;
-
-char *hash_string(const char *string, const int id);
-bool hash_file(const char *filename);
-
-#endif // _HASH_H_
+#endif

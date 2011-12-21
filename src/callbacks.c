@@ -1,19 +1,20 @@
 /*
- *   Copyright (C) 2007-2009 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2011 Tristan Heaven <tristanheaven@gmail.com>
  *
- *   This program is free software; you can redistribute it and/or modify
+ *   This file is part of GtkHash.
+ *
+ *   GtkHash is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU General Public License as published by
- *   the Free Software Foundation; either version 2 of the License, or
+ *   the Free Software Foundation, either version 2 of the License, or
  *   (at your option) any later version.
  *
- *   This program is distributed in the hope that it will be useful,
+ *   GtkHash is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  *   GNU General Public License for more details.
  *
- *   You should have received a copy of the GNU General Public License along
- *   with this program; if not, write to the Free Software Foundation, Inc.,
- *   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ *   You should have received a copy of the GNU General Public License
+ *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -30,57 +31,45 @@
 #include "hash.h"
 #include "prefs.h"
 #include "list.h"
+#include "hash/hash-string.h"
 
-static void G_GNUC_NORETURN on_window_delete_event(void)
+static bool on_window_delete_event(void)
 {
-	exit(EXIT_SUCCESS);
-}
+	gtk_widget_hide(GTK_WIDGET(gui.window));
+	gtk_main_quit();
 
-static void G_GNUC_NORETURN on_window_destroy(void)
-{
-	exit(EXIT_SUCCESS);
-}
-
-static void on_window_size_request(GtkWidget *widget)
-{
-	if (gui_window_maximised())
-		return;
-
-	if (gui_view() == VIEW_FILE_LIST) {
-		int width, height;
-		gtk_window_get_size(GTK_WINDOW(widget), &width, &height);
-		prefs.width = width;
-		prefs.height = height;
-	}
+	return true;
 }
 
 static void on_menuitem_file_activate(void)
 {
-	if (gui.busy) {
-		gtk_widget_set_sensitive(gui_get_widget("menuitem_save_as"), false);
+	if (gui_get_state() == GUI_STATE_BUSY)
 		return;
-	}
 
-	switch (gui_view()) {
-		case VIEW_FILE:
-		case VIEW_TEXT:
-			for (int i = 0; i < HASH_N; i++) {
-				if (gtk_toggle_button_get_active(hash[i].button) &&
-					*gtk_entry_get_text(hash[i].entry))
+	bool sensitive = false;
+
+	switch (gui_get_view()) {
+		case GUI_VIEW_FILE:
+			for (int i = 0; i < HASH_FUNCS_N; i++) {
+				if (hash.funcs[i].enabled &&
+					*gtk_entry_get_text(gui.hash_widgets[i].entry_file))
 				{
-					gtk_widget_set_sensitive(gui_get_widget("menuitem_save_as"), true);
-					return;
+					sensitive = true;
+					break;
 				}
 			}
 			break;
-		case VIEW_FILE_LIST:
-			for (int i = 0; i < HASH_N; i++) {
-				if (gtk_toggle_button_get_active(hash[i].button)) {
+		case GUI_VIEW_TEXT:
+			sensitive = true;
+			break;
+		case GUI_VIEW_FILE_LIST:
+			for (int i = 0; i < HASH_FUNCS_N; i++) {
+				if (hash.funcs[i].enabled) {
 					char *digest = list_get_digest(0, i);
 					if (digest != NULL && *digest) {
-						gtk_widget_set_sensitive(gui_get_widget("menuitem_save_as"), true);
 						g_free(digest);
-						return;
+						sensitive = true;
+						break;
 					}
 				}
 			}
@@ -89,64 +78,93 @@ static void on_menuitem_file_activate(void)
 			g_assert_not_reached();
 	}
 
-	gtk_widget_set_sensitive(gui_get_widget("menuitem_save_as"), false);
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.menuitem_save_as), sensitive);
 }
 
 static void on_menuitem_save_as_activate(void)
 {
-	// Create save dialog
 	GtkFileChooser *chooser = GTK_FILE_CHOOSER(
-		gtk_file_chooser_dialog_new(_("Save Digests To File"), NULL,
+		gtk_file_chooser_dialog_new(_("Save Digests"), NULL,
 		GTK_FILE_CHOOSER_ACTION_SAVE,
 		GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
 		GTK_STOCK_SAVE, GTK_RESPONSE_ACCEPT,
 		NULL));
 	gtk_file_chooser_set_do_overwrite_confirmation(chooser, true);
 
-	if (gtk_dialog_run(GTK_DIALOG(chooser)) == GTK_RESPONSE_ACCEPT) {
-		// Open dialog
-		char *filename = gtk_file_chooser_get_filename(chooser);
-		GString *string = g_string_sized_new(0);
-		char *data;
 
-		for (int i = 0; i < HASH_N; i++) {
-			if (gtk_toggle_button_get_active(hash[i].button)) {
-				g_string_append_printf(string, "# %s\n", hash[i].name);
-				switch (gui_view()) {
-					case VIEW_FILE: {
-						// Save file digest
-						char *path = gtk_file_chooser_get_filename(
-							GTK_FILE_CHOOSER(gui_get_widget("filechooserbutton")));
-						char *base = g_path_get_basename(path);
-						g_free(path);
-						g_string_append_printf(string, "%s  %s\n",
-							gtk_entry_get_text(hash[i].entry), base);
-						g_free(base);
-						break; }
-					case VIEW_TEXT:
-						// Save text digest
-						g_string_append_printf(string, "%s  \"%s\"\n",
-							gtk_entry_get_text(hash[i].entry),
-							gtk_entry_get_text(GTK_ENTRY(gui_get_widget("entry"))));
-						break;
-					case VIEW_FILE_LIST:
-						// Save list digests
-						for (unsigned int row = 0; row < list_count_rows(); row++) {
-							char *digest = list_get_digest(row, i);
-							char *file = list_get_basename(row);
-							g_string_append_printf(string, "%s  %s\n",
-								digest, file);
-							g_free(digest);
-							g_free(file);
-						}
-						break;
-					default:
-						g_assert_not_reached();
+	if (gtk_dialog_run(GTK_DIALOG(chooser)) == GTK_RESPONSE_ACCEPT) {
+		char *filename = gtk_file_chooser_get_filename(chooser);
+		GString *string = g_string_sized_new(1024);
+
+		for (int i = 0; i < HASH_FUNCS_N; i++) {
+			if (!hash.funcs[i].enabled)
+				continue;
+
+			switch (gui_get_view()) {
+				case GUI_VIEW_FILE: {
+					const bool hmac_active = gtk_toggle_button_get_active(
+						gui.togglebutton_hmac_file);
+					const char *digest = gtk_entry_get_text(
+						gui.hash_widgets[i].entry_file);
+					if (digest && *digest) {
+						g_string_append_printf(string,
+							(hmac_active && (hash.funcs[i].block_size > 0)) ?
+							"# HMAC-%s\n" : "# %s\n", hash.funcs[i].name);
+					} else
+						continue;
+					char *path = gtk_file_chooser_get_filename(
+						GTK_FILE_CHOOSER(gui.filechooserbutton));
+					char *basename = g_path_get_basename(path);
+					g_free(path);
+					g_string_append_printf(string, "%s  %s\n",
+					gtk_entry_get_text(gui.hash_widgets[i].entry_file),
+						basename);
+					g_free(basename);
+					break;
 				}
+				case GUI_VIEW_TEXT: {
+					const bool hmac_active = gtk_toggle_button_get_active(
+						gui.togglebutton_hmac_text);
+					g_string_append_printf(string,
+						(hmac_active && (hash.funcs[i].block_size > 0)) ?
+						"# HMAC-%s\n" : "# %s\n", hash.funcs[i].name);
+					g_string_append_printf(string, "%s  \"%s\"\n",
+						gtk_entry_get_text(gui.hash_widgets[i].entry_text),
+						gtk_entry_get_text(gui.entry_text));
+					break;
+				}
+				case GUI_VIEW_FILE_LIST: {
+					int prev = -1;
+					for (unsigned int row = 0; row < list_count_rows(); row++)
+					{
+						char *digest = list_get_digest(row, i);
+						if (digest && *digest) {
+							if (i != prev)
+								g_string_append_printf(string, "# %s\n",
+									hash.funcs[i].name);
+							prev = i;
+						} else {
+							if (digest)
+								g_free(digest);
+							prev = i;
+							continue;
+						}
+						char *uri = list_get_uri(row);
+						char *basename = g_filename_display_basename(uri);
+						g_string_append_printf(string, "%s  %s\n",
+							digest, basename);
+						g_free(basename);
+						g_free(uri);
+						g_free(digest);
+					}
+					break;
+				}
+				default:
+					g_assert_not_reached();
 			}
 		}
 
-		data = g_string_free(string, false);
+		char *data = g_string_free(string, false);
 		g_file_set_contents(filename, data, -1, NULL);
 
 		g_free(data);
@@ -156,73 +174,72 @@ static void on_menuitem_save_as_activate(void)
 	gtk_widget_destroy(GTK_WIDGET(chooser));
 }
 
-static void G_GNUC_NORETURN on_menuitem_quit_activate(void)
+static void on_menuitem_quit_activate(void)
 {
-	exit(EXIT_SUCCESS);
+	gtk_widget_hide(GTK_WIDGET(gui.window));
+	gtk_main_quit();
 }
 
 static void on_menuitem_edit_activate(void)
 {
-	GtkWidget *widget = gtk_window_get_focus(GTK_WINDOW(gui_get_widget("window")));
-	bool selection, editable, clipboard;
+	GtkWidget *widget = gtk_window_get_focus(gui.window);
+	bool selectable = false;
+	bool editable = false;
+	bool selection_ready = false;
+	bool clipboard_ready = false;
 
 	if (GTK_IS_ENTRY(widget)) {
-		selection = gtk_editable_get_selection_bounds(
-			GTK_EDITABLE(widget), NULL, NULL);
+		selectable = gtk_entry_get_text_length(GTK_ENTRY(widget));
 		editable = gtk_editable_get_editable(GTK_EDITABLE(widget));
-		clipboard = gtk_clipboard_wait_is_text_available(
+		selection_ready = gtk_editable_get_selection_bounds(
+			GTK_EDITABLE(widget), NULL, NULL);
+		clipboard_ready = gtk_clipboard_wait_is_text_available(
 			gtk_clipboard_get(GDK_NONE));
-
-		gtk_widget_set_sensitive(gui_get_widget("menuitem_cut"), selection && editable);
-		gtk_widget_set_sensitive(gui_get_widget("menuitem_copy"), selection);
-		gtk_widget_set_sensitive(gui_get_widget("menuitem_paste"), editable && clipboard);
-		gtk_widget_set_sensitive(gui_get_widget("menuitem_delete"), selection && editable);
-		gtk_widget_set_sensitive(gui_get_widget("menuitem_select_all"), true);
-	} else {
-		gtk_widget_set_sensitive(gui_get_widget("menuitem_cut"), false);
-		gtk_widget_set_sensitive(gui_get_widget("menuitem_copy"), false);
-		gtk_widget_set_sensitive(gui_get_widget("menuitem_paste"), false);
-		gtk_widget_set_sensitive(gui_get_widget("menuitem_delete"), false);
-		gtk_widget_set_sensitive(gui_get_widget("menuitem_select_all"), false);
 	}
+
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.menuitem_cut),
+		selection_ready && editable);
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.menuitem_copy),
+		selection_ready);
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.menuitem_paste),
+		editable && clipboard_ready);
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.menuitem_delete),
+		selection_ready && editable);
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.menuitem_select_all),
+		selectable);
 }
 
 static void on_menuitem_cut_activate(void)
 {
-	GtkEditable *widget = GTK_EDITABLE(gtk_window_get_focus(
-		GTK_WINDOW(gui_get_widget("window"))));
+	GtkEditable *widget = GTK_EDITABLE(gtk_window_get_focus(gui.window));
 
 	gtk_editable_cut_clipboard(widget);
 }
 
 static void on_menuitem_copy_activate(void)
 {
-	GtkEditable *widget = GTK_EDITABLE(gtk_window_get_focus(
-		GTK_WINDOW(gui_get_widget("window"))));
+	GtkEditable *widget = GTK_EDITABLE(gtk_window_get_focus(gui.window));
 
 	gtk_editable_copy_clipboard(widget);
 }
 
 static void on_menuitem_paste_activate(void)
 {
-	GtkEditable *widget = GTK_EDITABLE(gtk_window_get_focus(
-		GTK_WINDOW(gui_get_widget("window"))));
+	GtkEditable *widget = GTK_EDITABLE(gtk_window_get_focus(gui.window));
 
 	gtk_editable_paste_clipboard(widget);
 }
 
 static void on_menuitem_delete_activate(void)
 {
-	GtkEditable *widget = GTK_EDITABLE(gtk_window_get_focus(
-		GTK_WINDOW(gui_get_widget("window"))));
+	GtkEditable *widget = GTK_EDITABLE(gtk_window_get_focus(gui.window));
 
 	gtk_editable_delete_selection(widget);
 }
 
 static void on_menuitem_select_all_activate(void)
 {
-	GtkEditable *widget = GTK_EDITABLE(gtk_window_get_focus(
-		GTK_WINDOW(gui_get_widget("window"))));
+	GtkEditable *widget = GTK_EDITABLE(gtk_window_get_focus(gui.window));
 
 	gtk_editable_set_position(widget, -1);
 	gtk_editable_select_region(widget, 0, -1);
@@ -230,84 +247,33 @@ static void on_menuitem_select_all_activate(void)
 
 static void on_menuitem_prefs_activate(void)
 {
-	gtk_widget_show(gui_get_widget("dialog"));
-}
-
-static void on_radiomenuitem_toggled(void)
-{
-	switch (gui_view()) {
-		case VIEW_FILE:
-			gtk_widget_hide(gui_get_widget("toolbar"));
-			gtk_widget_hide(gui_get_widget("label_text"));
-			gtk_widget_hide(gui_get_widget("entry"));
-			gtk_widget_hide(gui_get_widget("vbox_list"));
-			gtk_widget_show(gui_get_widget("label_file"));
-			gtk_widget_show(gui_get_widget("filechooserbutton"));
-			gtk_widget_show(gui_get_widget("vbox_single"));
-
-			char *filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(
-				gui_get_widget("filechooserbutton")));
-			gtk_widget_set_sensitive(gui_get_widget("button_hash"),
-				g_file_test(filename, G_FILE_TEST_EXISTS));
-			g_free(filename);
-
-			gui_window_resizable(false);
-			break;
-		case VIEW_TEXT:
-			gtk_widget_hide(gui_get_widget("toolbar"));
-			gtk_widget_hide(gui_get_widget("label_file"));
-			gtk_widget_hide(gui_get_widget("filechooserbutton"));
-			gtk_widget_hide(gui_get_widget("vbox_list"));
-			gtk_widget_show(gui_get_widget("label_text"));
-			gtk_widget_show(gui_get_widget("entry"));
-			gtk_widget_show(gui_get_widget("vbox_single"));
-
-			gtk_widget_set_sensitive(gui_get_widget("button_hash"), true);
-
-			gui_window_resizable(false);
-			break;
-		case VIEW_FILE_LIST:
-			gtk_widget_hide(gui_get_widget("vbox_single"));
-			gtk_widget_show(gui_get_widget("toolbar"));
-			gtk_widget_show(gui_get_widget("vbox_list"));
-
-			gtk_widget_set_sensitive(gui_get_widget("button_hash"),
-				list_count_rows());
-
-			gui_window_resizable(true);
-			break;
-		default:
-			g_assert_not_reached();
-	}
-
-	gui_clear();
+	gtk_widget_show(GTK_WIDGET(gui.dialog));
 }
 
 static void on_menuitem_about_activate(void)
 {
-	const char *license = {
-		"This program is free software; you can redistribute it and/or modify\n"
+	static const char * const license = {
+		"This program is free software: you can redistribute it and/or modify\n"
 		"it under the terms of the GNU General Public License as published by\n"
-		"the Free Software Foundation; either version 2 of the License, or\n"
+		"the Free Software Foundation, either version 2 of the License, or\n"
 		"(at your option) any later version.\n\n"
 		"This program is distributed in the hope that it will be useful,\n"
 		"but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-		"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
+		"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the\n"
 		"GNU General Public License for more details.\n\n"
 		"You should have received a copy of the GNU General Public License along\n"
-		"with this program; if not, write to the Free Software Foundation, Inc.,\n"
-		"51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.\n"
+		"with this program; if not, see <http://www.gnu.org/licenses/>.\n"
 	};
 
-	const char *authors[] = {
+	static const char * const authors[] = {
 		"Tristan Heaven <tristanheaven@gmail.com>",
 		NULL
 	};
 
 	gtk_show_about_dialog(
-			GTK_WINDOW(gui_get_widget("window")),
+			gui.window,
 			"authors", authors,
-			"comments", _("A GTK+ utility for computing digests using the mhash library."),
+			"comments", _("A GTK+ utility for computing message digests or checksums."),
 			"license", license,
 			"program-name", PACKAGE_NAME,
 #if ENABLE_NLS
@@ -318,19 +284,16 @@ static void on_menuitem_about_activate(void)
 			NULL);
 }
 
-static void on_filechooserbutton_selection_changed(GtkFileChooser *chooser)
+static void on_filechooserbutton_selection_changed(void)
 {
-	char *filename = gtk_file_chooser_get_filename(chooser);
-	gtk_widget_set_sensitive(gui_get_widget("button_hash"),
-		g_file_test(filename, G_FILE_TEST_EXISTS));
-	g_free(filename);
+	char *uri = gtk_file_chooser_get_uri(GTK_FILE_CHOOSER(gui.filechooserbutton));
 
-	gui_clear();
-}
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.button_hash), uri ? true : false);
 
-static void on_entry_changed(void)
-{
-	gui_clear();
+	if (uri)
+		gtk_widget_grab_focus(GTK_WIDGET(gui.button_hash));
+
+	gui_clear_digests();
 }
 
 static void on_toolbutton_add_clicked(void)
@@ -342,140 +305,237 @@ static void on_toolbutton_add_clicked(void)
 		GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT,
 		NULL));
 	gtk_file_chooser_set_select_multiple(chooser, true);
+	gtk_file_chooser_set_local_only(chooser, false);
 
 	if (gtk_dialog_run(GTK_DIALOG(chooser)) == GTK_RESPONSE_ACCEPT) {
-		GSList *filenames = gtk_file_chooser_get_filenames(chooser);
-		bool has_selected = false;
-
-		for (unsigned int i = 0; i < g_slist_length(filenames); i++) {
-			char *path = g_slist_nth(filenames, i)->data;
-			list_append_row(path);
-			g_free(path);
-			has_selected = true;
-		}
-
-		gtk_widget_set_sensitive(gui_get_widget("button_hash"), has_selected);
-		g_slist_free(filenames);
+		GSList *uris = gtk_file_chooser_get_uris(chooser);
+		gui_add_uris(uris, GUI_VIEW_FILE_LIST);
+		g_slist_free_full(uris, g_free);
 	}
 
 	gtk_widget_destroy(GTK_WIDGET(chooser));
 }
 
-static void on_toolbutton_remove_clicked(void)
+static void on_treeview_popup_menu(void)
 {
-	list_remove_selection();
+	gtk_menu_popup(gui.menu_treeview, NULL, NULL, NULL, NULL, 0,
+		gtk_get_current_event_time());
 }
 
-static void on_toolbutton_clear_clicked(void)
+static bool on_treeview_button_press_event(G_GNUC_UNUSED GtkWidget *widget,
+	GdkEventButton *event)
 {
-	list_clear();
+	// Right click
+	if (event->type == GDK_BUTTON_PRESS && event->button == 3) {
+		gtk_menu_popup(gui.menu_treeview, NULL, NULL, NULL, NULL, 3,
+			gdk_event_get_time((GdkEvent *)event));
+	}
+
+	return false;
+}
+
+static void on_treeview_drag_data_received(G_GNUC_UNUSED GtkWidget *widget,
+	GdkDragContext *context, G_GNUC_UNUSED gint x, G_GNUC_UNUSED gint y,
+	GtkSelectionData *selection, G_GNUC_UNUSED guint info, guint t,
+	G_GNUC_UNUSED gpointer data)
+{
+	char **uris = gtk_selection_data_get_uris(selection);
+	GSList *list = NULL;
+
+	if (!uris) {
+		gtk_drag_finish(context, false, true, t);
+		return;
+	}
+
+	for (int i = 0; uris[i]; i++)
+		list = g_slist_prepend(list, uris[i]);
+
+	list = g_slist_reverse(list);
+
+	gui_add_uris(list, GUI_VIEW_FILE_LIST);
+
+	g_slist_free(list);
+	g_strfreev(uris);
+
+	gtk_drag_finish(context, true, true, t);
+}
+
+static void on_treeselection_changed(void)
+{
+	const int rows = gtk_tree_selection_count_selected_rows(gui.treeselection);
+
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.toolbutton_remove), (rows > 0));
+
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.menuitem_treeview_remove),
+		(rows > 0));
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.menuitem_treeview_copy),
+		(rows == 1));
+
+	if (rows == 1) {
+		for (int i = 0; i < HASH_FUNCS_N; i++) {
+			if (!hash.funcs[i].enabled)
+				continue;
+			char *digest = list_get_selected_digest(i);
+			gtk_widget_set_sensitive(GTK_WIDGET(
+				gui.hash_widgets[i].menuitem_treeview_copy), (digest && *digest));
+			g_free(digest);
+		}
+	}
+}
+
+static void on_menuitem_treeview_copy_activate(struct hash_func_s *func)
+{
+	char *digest = list_get_selected_digest(func->id);
+	g_assert(digest);
+
+	gtk_clipboard_set_text(gtk_clipboard_get(GDK_NONE), digest, -1);
+
+	g_free(digest);
+}
+
+static void on_menuitem_treeview_show_toolbar_toggled(void)
+{
+	const bool show_toolbar = gtk_check_menu_item_get_active(
+		GTK_CHECK_MENU_ITEM(gui.menuitem_treeview_show_toolbar));
+
+	gtk_widget_set_visible(GTK_WIDGET(gui.toolbar), show_toolbar);
 }
 
 static void on_button_hash_clicked(void)
 {
-	bool success = true;
+	if (gui_get_view() == GUI_VIEW_FILE) {
+		// XXX: Workaround for when user clicks Cancel in FileChooserDialog and
+		// XXX: uri is changed without emitting the "selection-changed" signal
+		on_filechooserbutton_selection_changed();
+		if (!gtk_widget_get_sensitive(GTK_WIDGET(gui.button_hash)))
+			return;
+	}
 
-	gui_busy(true);
-	gui_clear();
-
-	switch (gui_view()) {
-		case VIEW_FILE: {
-			char *filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(
-				gui_get_widget("filechooserbutton")));
-			if (file_exists(filename))
-				success = hash_file(filename);
-			g_free(filename);
-			break; }
-		case VIEW_TEXT:
-			for (int i = 0; i < HASH_N; i++) {
-				if (gtk_toggle_button_get_active(hash[i].button)) {
-					char *digest = hash_string(gtk_entry_get_text(GTK_ENTRY(
-						gui_get_widget("entry"))), i);
-					gtk_entry_set_text(hash[i].entry, digest);
-					g_free(digest);
-				}
-			}
+	switch (gui_get_view()) {
+		case GUI_VIEW_FILE: {
+			gui_clear_digests();
+			gui_set_state(GUI_STATE_BUSY);
+			char *uri = gtk_file_chooser_get_uri(GTK_FILE_CHOOSER(
+				gui.filechooserbutton));
+			hash_file_start(uri);
 			break;
-		case VIEW_FILE_LIST:
-			for (unsigned int i = 0; i < list_count_rows(); i++) {
-				char *filename = list_get_path(i);
-				if (file_exists(filename))
-					success = hash_file(filename);
-				g_free(filename);
-				if (!success)
-					break;
-			}
+		}
+		case GUI_VIEW_TEXT:
+			hash_string();
+			break;
+		case GUI_VIEW_FILE_LIST:
+			gui_clear_digests();
+			gui_set_state(GUI_STATE_BUSY);
+			hash_file_list_start();
+			break;
+		default:
+			g_assert_not_reached();
+	}
+}
+
+static void on_button_stop_clicked(void)
+{
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.button_stop), false);
+	hash_file_stop();
+}
+
+static void on_entry_hmac_changed(void)
+{
+	switch (gui_get_view()) {
+		case GUI_VIEW_FILE:
+			gui_clear_digests();
+			break;
+		case GUI_VIEW_TEXT:
+			on_button_hash_clicked();
+			break;
+		default:
+			g_assert_not_reached();
+	}
+}
+
+static void on_togglebutton_hmac_toggled(void)
+{
+	switch (gui_get_view()) {
+		case GUI_VIEW_FILE:
+			gtk_widget_set_sensitive(GTK_WIDGET(gui.entry_hmac_file),
+				gtk_toggle_button_get_active(gui.togglebutton_hmac_file));
+			break;
+		case GUI_VIEW_TEXT:
+			gtk_widget_set_sensitive(GTK_WIDGET(gui.entry_hmac_text),
+				gtk_toggle_button_get_active(gui.togglebutton_hmac_text));
 			break;
 		default:
 			g_assert_not_reached();
 	}
 
-	if (success)
-		gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(
-			gui_get_widget("progressbar")), 1.0);
-	else
-		gui_clear();
-
-	gui_busy(false);
+	on_entry_hmac_changed();
 }
 
-static void on_button_stop_clicked(void)
+static bool on_dialog_delete_event(void)
 {
-	hash_stop = true;
+	gtk_widget_hide(GTK_WIDGET(gui.dialog));
+	return true;
 }
 
-static void G_GNUC_NORETURN on_button_close_clicked(void)
+static void on_dialog_combobox_changed(void)
 {
-	exit(EXIT_SUCCESS);
-}
+	gui_clear_all_digests();
 
-static void on_dialog_delete_event(void)
-{
-	gui_dialog_hide();
-}
-
-static void on_dialog_button_close_clicked(void)
-{
-	gui_dialog_hide();
+	if (gui_get_view() == GUI_VIEW_TEXT)
+		on_button_hash_clicked();
 }
 
 void callbacks_init(void)
 {
-	const struct {
-		const char *obj;
-		const char *sig;
-		GCallback cb;
-	} callbacks[] = {
-		{ "window",					"delete-event",	on_window_delete_event },
-		{ "window",					"destroy",		on_window_destroy },
-		{ "window",					"size-request",	G_CALLBACK(on_window_size_request) },
-		{ "menuitem_file",			"activate",		on_menuitem_file_activate },
-		{ "menuitem_save_as",		"activate",		on_menuitem_save_as_activate },
-		{ "menuitem_quit",			"activate",		on_menuitem_quit_activate },
-		{ "menuitem_edit",			"activate",		on_menuitem_edit_activate },
-		{ "menuitem_cut",			"activate",		on_menuitem_cut_activate },
-		{ "menuitem_copy",			"activate",		on_menuitem_copy_activate },
-		{ "menuitem_paste",			"activate",		on_menuitem_paste_activate },
-		{ "menuitem_delete",		"activate",		on_menuitem_delete_activate },
-		{ "menuitem_select_all",	"activate",		on_menuitem_select_all_activate },
-		{ "menuitem_prefs",			"activate",		on_menuitem_prefs_activate },
-		{ "radiomenuitem_file",		"toggled",		on_radiomenuitem_toggled },
-		{ "radiomenuitem_text",		"toggled",		on_radiomenuitem_toggled },
-		{ "radiomenuitem_file_list","toggled",		on_radiomenuitem_toggled },
-		{ "menuitem_about",			"activate",		on_menuitem_about_activate },
-		{ "filechooserbutton",		"selection-changed",G_CALLBACK(on_filechooserbutton_selection_changed) },
-		{ "entry",					"changed",		on_entry_changed },
-		{ "toolbutton_add",			"clicked",		on_toolbutton_add_clicked },
-		{ "toolbutton_remove",		"clicked",		on_toolbutton_remove_clicked },
-		{ "toolbutton_clear",		"clicked",		on_toolbutton_clear_clicked },
-		{ "button_hash",			"clicked",		on_button_hash_clicked },
-		{ "button_stop",			"clicked",		on_button_stop_clicked },
-		{ "button_close",			"clicked",		on_button_close_clicked },
-		{ "dialog",					"delete-event",	on_dialog_delete_event },
-		{ "dialog_button_close",	"clicked",		on_dialog_button_close_clicked }
-	};
+#define CON(OBJ, SIG, CB) g_signal_connect(G_OBJECT(OBJ), SIG, CB, NULL)
+	CON(gui.window,                         "delete-event",        G_CALLBACK(on_window_delete_event));
+	CON(gui.menuitem_file,                  "activate",            on_menuitem_file_activate);
+	CON(gui.menuitem_save_as,               "activate",            on_menuitem_save_as_activate);
+	CON(gui.menuitem_quit,                  "activate",            on_menuitem_quit_activate);
+	CON(gui.menuitem_edit,                  "activate",            on_menuitem_edit_activate);
+	CON(gui.menuitem_cut,                   "activate",            on_menuitem_cut_activate);
+	CON(gui.menuitem_copy,                  "activate",            on_menuitem_copy_activate);
+	CON(gui.menuitem_paste,                 "activate",            on_menuitem_paste_activate);
+	CON(gui.menuitem_delete,                "activate",            on_menuitem_delete_activate);
+	CON(gui.menuitem_select_all,            "activate",            on_menuitem_select_all_activate);
+	CON(gui.menuitem_prefs,                 "activate",            on_menuitem_prefs_activate);
+	CON(gui.radiomenuitem_file,             "toggled",             gui_update);
+	CON(gui.radiomenuitem_text,             "toggled",             gui_update);
+	CON(gui.radiomenuitem_file_list,        "toggled",             gui_update);
+	CON(gui.menuitem_about,                 "activate",            on_menuitem_about_activate);
+//	file-set isn't emitted when file is deleted
+//	CON(gui.filechooserbutton,              "file-set",            on_filechooserbutton_file_set);
+	CON(gui.filechooserbutton,              "selection-changed",   on_filechooserbutton_selection_changed);
+	CON(gui.entry_text,                     "changed",             on_button_hash_clicked);
+	CON(gui.togglebutton_hmac_file,         "toggled",             on_togglebutton_hmac_toggled);
+	CON(gui.togglebutton_hmac_text,         "toggled",             on_togglebutton_hmac_toggled);
+	CON(gui.entry_hmac_file,                "changed",             on_entry_hmac_changed);
+	CON(gui.entry_hmac_text,                "changed",             on_entry_hmac_changed);
+	CON(gui.entry_check_file,               "changed",             gui_check_digests);
+	CON(gui.entry_check_text,               "changed",             gui_check_digests);
+	CON(gui.toolbutton_add,                 "clicked",             on_toolbutton_add_clicked);
+	CON(gui.toolbutton_remove,              "clicked",             list_remove_selection);
+	CON(gui.toolbutton_clear,               "clicked",             list_clear);
+	CON(gui.treeview,                       "popup-menu",          on_treeview_popup_menu);
+	CON(gui.treeview,                       "button-press-event",  G_CALLBACK(on_treeview_button_press_event));
+	CON(gui.treeview,                       "drag-data-received",  G_CALLBACK(on_treeview_drag_data_received));
+	CON(gui.treeselection,                  "changed",             on_treeselection_changed);
+	CON(gui.menuitem_treeview_add,          "activate",            on_toolbutton_add_clicked);
+	CON(gui.menuitem_treeview_remove,       "activate",            list_remove_selection);
+	CON(gui.menuitem_treeview_clear,        "activate",            list_clear);
+	CON(gui.menuitem_treeview_show_toolbar, "toggled",             on_menuitem_treeview_show_toolbar_toggled);
+	CON(gui.button_hash,                    "clicked",             on_button_hash_clicked);
+	CON(gui.button_stop,                    "clicked",             on_button_stop_clicked);
+	CON(gui.dialog,                         "delete-event",        G_CALLBACK(on_dialog_delete_event));
+	CON(gui.dialog_button_close,            "clicked",             G_CALLBACK(on_dialog_delete_event));
+	CON(gui.dialog_combobox,                "changed",             on_dialog_combobox_changed);
 
-	for (unsigned int i = 0; i < G_N_ELEMENTS(callbacks); i++)
-		g_signal_connect(gui_get_object(callbacks[i].obj), callbacks[i].sig,
-			callbacks[i].cb, NULL);
+	for (int i = 0; i < HASH_FUNCS_N; i++) {
+		CON(gui.hash_widgets[i].button, "toggled", gui_update);
+		g_signal_connect_swapped(gui.hash_widgets[i].menuitem_treeview_copy,
+			"activate", G_CALLBACK(on_menuitem_treeview_copy_activate),
+			&hash.funcs[i]);
+	}
+
+#undef CON
 }

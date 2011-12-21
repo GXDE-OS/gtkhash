@@ -1,0 +1,200 @@
+# Brazilian Portuguese translation for gtkhash
+# Copyright (c) 2011 Rosetta Contributors and Canonical Ltd 2011
+# This file is distributed under the same license as the gtkhash package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2011.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: gtkhash\n"
+"Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
+"POT-Creation-Date: 2011-12-08 00:50+0000\n"
+"PO-Revision-Date: 2011-02-17 17:04+0000\n"
+"Last-Translator: André Gondim <Unknown>\n"
+"Language-Team: Brazilian Portuguese <pt_BR@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Launchpad-Export-Date: 2011-12-08 05:36+0000\n"
+"X-Generator: Launchpad (build 14443)\n"
+
+#: ../data/gtkhash.xml.h:1
+msgid "GtkHash Preferences"
+msgstr ""
+
+#: ../data/gtkhash.xml.h:2
+msgid "Hash Functions:"
+msgstr ""
+
+#: ../data/gtkhash.xml.h:3
+msgid "Digest Format:"
+msgstr ""
+
+#: ../data/gtkhash.xml.h:4
+msgid "Lowercase Hexadecimal"
+msgstr ""
+
+#: ../data/gtkhash.xml.h:5
+msgid "Uppercase Hexadecimal"
+msgstr ""
+
+#: ../data/gtkhash.xml.h:6
+msgid "Copy _Digest"
+msgstr ""
+
+#: ../data/gtkhash.xml.h:7
+msgid "Show _Toolbar"
+msgstr ""
+
+#: ../data/gtkhash.xml.h:8
+msgid "_File"
+msgstr "_Arquivo"
+
+#: ../data/gtkhash.xml.h:9
+msgid "_Edit"
+msgstr "_Editar"
+
+#: ../data/gtkhash.xml.h:10
+msgid "_View"
+msgstr "_Visualizar"
+
+#: ../data/gtkhash.xml.h:11
+msgid "_Text"
+msgstr "_Texto"
+
+#: ../data/gtkhash.xml.h:12
+msgid "File _List"
+msgstr "_Lista de arquivos"
+
+#: ../data/gtkhash.xml.h:13
+msgid "_Help"
+msgstr "Aj_uda"
+
+#: ../data/gtkhash.xml.h:14
+msgid "File:"
+msgstr "Arquivo:"
+
+#: ../data/gtkhash.xml.h:15
+msgid "Text:"
+msgstr "Texto:"
+
+#: ../data/gtkhash.xml.h:16 ../data/nautilus/gtkhash-properties.xml.h:5
+msgid "Check:"
+msgstr ""
+
+#: ../data/gtkhash.xml.h:17
+msgid "File"
+msgstr ""
+
+#: ../data/gtkhash.xml.h:18
+msgid "Ha_sh"
+msgstr ""
+
+#: ../data/nautilus/gtkhash-properties.xml.h:1
+msgid "_Copy Digest"
+msgstr "_Copiar resenha"
+
+#: ../data/nautilus/gtkhash-properties.xml.h:2
+msgid "Show _Disabled Hash Functions"
+msgstr "Mostrar funções hash _desabilitadas"
+
+#: ../data/nautilus/gtkhash-properties.xml.h:3
+msgid "Hash Function"
+msgstr "Função Hash"
+
+#: ../data/nautilus/gtkhash-properties.xml.h:4
+msgid "Digest"
+msgstr "Resenha"
+
+#: ../data/nautilus/gtkhash-properties.xml.h:6
+msgid "H_ash"
+msgstr "H_ash"
+
+#: ../src/callbacks.c:87
+msgid "Save Digests"
+msgstr ""
+
+#: ../src/callbacks.c:276
+msgid "A GTK+ utility for computing message digests or checksums."
+msgstr ""
+
+#: ../src/callbacks.c:280
+msgid "translator-credits"
+msgstr ""
+"Launchpad Contributions:\n"
+"  André Gondim https://launchpad.net/~andregondim\n"
+"  Cristiano Nunes https://launchpad.net/~cfgnunes"
+
+#: ../src/callbacks.c:302
+msgid "Select Files"
+msgstr "Selecionar arquivos"
+
+#: ../src/gui.c:291
+#, c-format
+msgid "Failed to read \"%s\""
+msgstr ""
+
+#: ../src/gui.c:308
+#, c-format
+msgid ""
+"Failed to read \"%s\":\n"
+"%s"
+msgstr ""
+
+#: ../src/gui.c:354
+msgid "Not a regular file"
+msgstr ""
+
+#: ../src/gui.c:376
+msgid "Unknown error"
+msgstr ""
+
+#: ../src/gui.c:378
+#, c-format
+msgid ""
+"Failed to add \"%s\":\n"
+"%s"
+msgstr ""
+
+#: ../src/hash.c:82 ../src/nautilus/properties-hash.c:69
+#, c-format
+msgid "%s of %s - 1 minute left (%s/sec)"
+msgstr ""
+
+#: ../src/hash.c:85 ../src/nautilus/properties-hash.c:72
+#, c-format
+msgid "%s of %s - %u minutes left (%s/sec)"
+msgstr ""
+
+#: ../src/hash.c:89 ../src/nautilus/properties-hash.c:76
+#, c-format
+msgid "%s of %s - 1 second left (%s/sec)"
+msgstr ""
+
+#: ../src/hash.c:92 ../src/nautilus/properties-hash.c:79
+#, c-format
+msgid "%s of %s - %u seconds left (%s/sec)"
+msgstr ""
+
+#: ../src/main.c:72
+msgid "Read program data from the specified directory"
+msgstr ""
+
+#: ../src/main.c:72
+msgid "DIRECTORY"
+msgstr ""
+
+#: ../src/main.c:76
+msgid "Show version information"
+msgstr ""
+
+#: ../src/main.c:80
+msgid "[FILE|URI...]"
+msgstr ""
+
+#: ../src/prefs.c:55
+msgid "Failed to enable any supported hash functions."
+msgstr ""
+
+#: ../src/nautilus/properties.c:418 ../src/nautilus/properties.c:420
+msgid "Digests"
+msgstr "Resenhas"
