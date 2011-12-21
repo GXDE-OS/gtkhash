@@ -1,19 +1,20 @@
 /*
- *   Copyright (C) 2007-2009 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2011 Tristan Heaven <tristanheaven@gmail.com>
  *
- *   This program is free software; you can redistribute it and/or modify
+ *   This file is part of GtkHash.
+ *
+ *   GtkHash is free software: you can redistribute it and/or modify
  *   it under the terms of the GNU General Public License as published by
- *   the Free Software Foundation; either version 2 of the License, or
+ *   the Free Software Foundation, either version 2 of the License, or
  *   (at your option) any later version.
  *
- *   This program is distributed in the hope that it will be useful,
+ *   GtkHash is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  *   GNU General Public License for more details.
  *
- *   You should have received a copy of the GNU General Public License along
- *   with this program; if not, write to the Free Software Foundation, Inc.,
- *   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ *   You should have received a copy of the GNU General Public License
+ *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -23,100 +24,107 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <gtk/gtk.h>
-#include <gconf/gconf.h>
-#include <gconf/gconf-client.h>
-#include <mhash.h>
 
 #include "properties.h"
 #include "properties-prefs.h"
 #include "properties-hash.h"
+#include "../hash/hash-func.h"
 
-#define KEY_HASH_FUNCTIONS "/apps/gtkhash/hash_functions"
-#define KEY_SHOW_DISABLED_HASH_FUNCTIONS "/apps/gtkhash/show_disabled_hash_functions"
+#define PREFS_SCHEMA "apps.gtkhash-properties"
+#define PREFS_KEY_HASH_FUNCS "hash-functions"
+#define PREFS_KEY_SHOW_DISABLED_FUNCS "show-disabled-hash-functions"
+#define PREFS_BIND_FLAGS \
+	(G_SETTINGS_BIND_DEFAULT | \
+	 G_SETTINGS_BIND_GET_NO_CHANGES)
 
-static void gtkhash_properties_prefs_load_hash_functions(struct page_s *page,
-	GConfClient *client)
+static void gtkhash_properties_prefs_load_hash_funcs(struct page_s *page)
 {
-	// Default to disabled
-	for (int i = 0; i < HASH_FUNCS_N; i++)
-		page->hash.funcs[i].enabled = false;
+	char **strv = g_settings_get_strv(page->settings, PREFS_KEY_HASH_FUNCS);
 
-	GSList *list = gconf_client_get_list(client, KEY_HASH_FUNCTIONS,
-		GCONF_VALUE_STRING, NULL);
-	if (!list)
-		return;
-
-	GSList *element = list;
-	do {
-		int pos = gtkhash_properties_hash_get_pos_from_name(element->data);
-		if (pos >= 0)
-			page->hash.funcs[pos].enabled = true;
-		g_free(element->data);
-	} while ((element = element->next));
-
-	g_slist_free(list);
-}
-
-static void gtkhash_properties_prefs_load_show_disabled_hash_functions(struct page_s *page,
-	GConfClient *client)
-{
-	// Default to enabled
-	bool active = true;
-
-	GError *error = NULL;
-	if (!gconf_client_get_bool(client, KEY_SHOW_DISABLED_HASH_FUNCTIONS, &error)) {
-		if (error)
-			g_error_free(error);
-		else
-			active = false;
+	for (int i = 0; strv[i]; i++) {
+		enum hash_func_e id = gtkhash_hash_func_get_id_from_name(strv[i]);
+		if (id != HASH_FUNC_INVALID && page->funcs[id].supported)
+			page->funcs[id].enabled = true;
 	}
 
-	gtk_check_menu_item_set_active(page->menuitem_show_funcs, active);
+	g_strfreev(strv);
 }
 
-void gtkhash_properties_prefs_load(struct page_s *page)
+static void gtkhash_properties_prefs_load_show_disabled_funcs(struct page_s *page)
 {
-	GConfClient *client = gconf_client_get_default();
-
-	gtkhash_properties_prefs_load_hash_functions(page, client);
-	gtkhash_properties_prefs_load_show_disabled_hash_functions(page, client);
-
-	g_object_unref(client);
+	g_settings_bind(page->settings, PREFS_KEY_SHOW_DISABLED_FUNCS,
+		page->menuitem_show_funcs, "active", PREFS_BIND_FLAGS);
 }
 
-static void gtkhash_properties_prefs_save_hash_functions(struct page_s *page,
-	GConfClient *client)
+static void gtkhash_properties_prefs_load(struct page_s *page)
 {
-	GSList *list = NULL;
+	g_assert(page->settings);
+
+	gtkhash_properties_prefs_load_hash_funcs(page);
+	gtkhash_properties_prefs_load_show_disabled_funcs(page);
+}
+
+static void gtkhash_properties_prefs_save_hash_funcs(struct page_s *page)
+{
+	const char **strv = NULL;
+	int enabled = 0;
 
 	for (int i = 0; i < HASH_FUNCS_N; i++) {
-		if (page->hash.funcs[i].enabled) {
-			list = g_slist_prepend(list,
-				(void *)gtkhash_properties_hash_get_name_from_pos(i));
+		if (page->funcs[i].enabled)
+			enabled++;
+	}
+
+	if (enabled > 0) {
+		strv = g_new0(const char *, enabled + 1);
+		for (int i = 0, j = 0; (i < HASH_FUNCS_N) && (j < enabled); i++) {
+			if (page->funcs[i].enabled) {
+				strv[j] = page->funcs[i].name;
+				j++;
+			}
 		}
 	}
 
-	if (list) {
-		gconf_client_set_list(client, KEY_HASH_FUNCTIONS,
-			GCONF_VALUE_STRING, list, NULL);
-		g_slist_free(list);
+	g_settings_set_strv(page->settings, PREFS_KEY_HASH_FUNCS, strv);
+
+	if (strv)
+		g_free(strv);
+}
+
+static void gtkhash_properties_prefs_save(struct page_s *page)
+{
+	g_assert(page->settings);
+
+	gtkhash_properties_prefs_save_hash_funcs(page);
+}
+
+void gtkhash_properties_prefs_init(struct page_s *page)
+{
+	page->settings = NULL;
+
+	bool found = false;
+	const char * const *schemas = g_settings_list_schemas();
+
+	for (int i = 0; schemas[i]; i++) {
+		if (g_strcmp0(schemas[i], PREFS_SCHEMA) == 0) {
+			found = true;
+			break;
+		}
 	}
+
+	if (found) {
+		page->settings = g_settings_new(PREFS_SCHEMA);
+		gtkhash_properties_prefs_load(page);
+	} else
+		g_warning("GSettings schema \"" PREFS_SCHEMA "\" not found");
 }
 
-static void gtkhash_properties_prefs_save_show_disabled_hash_functions(struct page_s *page,
-	GConfClient *client)
+void gtkhash_properties_prefs_deinit(struct page_s *page)
 {
-	bool active = gtk_check_menu_item_get_active(page->menuitem_show_funcs);
+	if (!page->settings)
+		return;
 
-	gconf_client_set_bool(client, KEY_SHOW_DISABLED_HASH_FUNCTIONS, active, NULL);
-}
+	gtkhash_properties_prefs_save(page);
 
-void gtkhash_properties_prefs_save(struct page_s *page)
-{
-	GConfClient *client = gconf_client_get_default();
-
-	gtkhash_properties_prefs_save_hash_functions(page, client);
-	gtkhash_properties_prefs_save_show_disabled_hash_functions(page, client);
-
-	g_object_unref(client);
+	g_object_unref(page->settings);
+	page->settings = NULL;
 }
