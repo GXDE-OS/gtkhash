@@ -2,12 +2,13 @@
 export DH_VERBOSE=1
 
 PKG_DIR = debian/gtkhash
+DEB_HOST_MULTIARCH ?= $(shell dpkg-architecture -qDEB_HOST_MULTIARCH)
 
 %:
 	dh $@
 
 override_dh_auto_configure:
-	dh_auto_configure -- --with-gtk=3.0
+	dh_auto_configure -- --with-gtk=3.0 --enable-nautilus --enable-thunar
 
 override_dh_installchangelogs:
 	dh_installchangelogs NEWS
@@ -17,5 +18,7 @@ override_dh_makeshlibs:
 
 override_dh_auto_install:
 	dh_auto_install
+	mkdir -p debian/thunar-gtkhash/usr/lib/$(DEB_HOST_MULTIARCH)/thunarx-2/
+	cp -a src/thunar/.libs/libgtkhash-properties.so debian/thunar-gtkhash/usr/lib/$(DEB_HOST_MULTIARCH)/thunarx-2/
 	# Make sure there will be no *.la file
 	find debian -name "*.la" -delete

@@ -7,6 +7,7 @@ Build-Depends: debhelper (>= 7.0.50~),
  libmhash-dev,
  libgtk-3-dev (>= 3.0.0),
  libnautilus-extension-dev (>= 3.0),
+ libthunarx-2-dev,
  libgconf2-dev(>= 2.32.0),
  intltool (>= 0.40.6)
 Homepage: http://gtkhash.sourceforge.net
@@ -20,6 +21,42 @@ Depends: ${shlibs:Depends},
  ${misc:Depends}
 Description: GTK+ utility for computing checksums and more
  GtkHash is a small GTK+ utility which allows users to compute
+ message digests or checksums using the mhash library.
+ Currently supported hash functions include MD5, SHA1,
+ SHA256, SHA512, RIPEMD, HAVAL, TIGER and WHIRLPOOL.
+
+Package: gtkhash-extensions
+Architecture: any
+Depends: gtkhash,
+ ${shlibs:Depends},
+ ${misc:Depends}
+Recommends: nautilus-gtkhash, thunar-gtkhash
+Description: common files for gtkhash extensions
+ This package has the common files you need to install gtkhash
+ extensions. GtkHash has two extensions: a extension for nautilus 
+ and a extension for Thunar. They allow users to compute
+ message digests or checksums using the mhash library.
+ Currently supported hash functions include MD5, SHA1,
+ SHA256, SHA512, RIPEMD, HAVAL, TIGER and WHIRLPOOL.
+
+Package: nautilus-gtkhash
+Architecture: any
+Depends: gtkhash-extensions, 
+ ${shlibs:Depends},
+ ${misc:Depends}
+Description: nautilus extension for computing checksums and more using gtkhash
+ The GtkHash extension for nautilus which allows users to compute
+ message digests or checksums using the mhash library.
+ Currently supported hash functions include MD5, SHA1,
+ SHA256, SHA512, RIPEMD, HAVAL, TIGER and WHIRLPOOL.
+
+Package: thunar-gtkhash
+Architecture: any
+Depends: gtkhash-extensions, 
+ ${shlibs:Depends},
+ ${misc:Depends}
+Description: thunar extension for computing checksums and more using gtkhash
+ The GtkHash extension for thunar which allows users to compute
  message digests or checksums using the mhash library.
  Currently supported hash functions include MD5, SHA1,
  SHA256, SHA512, RIPEMD, HAVAL, TIGER and WHIRLPOOL.
