@@ -22,8 +22,8 @@ Depends: ${shlibs:Depends},
 Description: GTK+ utility for computing checksums and more
  GtkHash is a small GTK+ utility which allows users to compute
  message digests or checksums using the mhash library.
- Currently supported hash functions include MD5, SHA1,
- SHA256, SHA512, RIPEMD, HAVAL, TIGER and WHIRLPOOL.
+ Currently supported hash functions include MD5, MD6, SHA1, 
+ SHA256, SHA512, RIPEMD, TIGER and WHIRLPOOL.
 
 Package: gtkhash-extensions
 Architecture: any
@@ -33,11 +33,11 @@ Depends: gtkhash,
 Recommends: nautilus-gtkhash, thunar-gtkhash
 Description: common files for gtkhash extensions
  This package has the common files you need to install gtkhash
- extensions. GtkHash has two extensions: a extension for nautilus 
- and a extension for Thunar. They allow users to compute
+ extensions. GtkHash has two extensions: an extension for nautilus 
+ and an extension for Thunar. They allow users to compute
  message digests or checksums using the mhash library.
- Currently supported hash functions include MD5, SHA1,
- SHA256, SHA512, RIPEMD, HAVAL, TIGER and WHIRLPOOL.
+ Currently supported hash functions include MD5, MD6, SHA1, 
+ SHA256, SHA512, RIPEMD, TIGER and WHIRLPOOL.
 
 Package: nautilus-gtkhash
 Architecture: any
@@ -47,8 +47,8 @@ Depends: gtkhash-extensions,
 Description: nautilus extension for computing checksums and more using gtkhash
  The GtkHash extension for nautilus which allows users to compute
  message digests or checksums using the mhash library.
- Currently supported hash functions include MD5, SHA1,
- SHA256, SHA512, RIPEMD, HAVAL, TIGER and WHIRLPOOL.
+ Currently supported hash functions include MD5, MD6, SHA1, 
+ SHA256, SHA512, RIPEMD, TIGER and WHIRLPOOL.
 
 Package: thunar-gtkhash
 Architecture: any
@@ -58,5 +58,5 @@ Depends: gtkhash-extensions,
 Description: thunar extension for computing checksums and more using gtkhash
  The GtkHash extension for thunar which allows users to compute
  message digests or checksums using the mhash library.
- Currently supported hash functions include MD5, SHA1,
- SHA256, SHA512, RIPEMD, HAVAL, TIGER and WHIRLPOOL.
+ Currently supported hash functions include MD5, MD6, SHA1, 
+ SHA256, SHA512, RIPEMD, TIGER and WHIRLPOOL.
