@@ -4,6 +4,7 @@ gtkhash (0.6.0-1) unstable; urgency=low
   * Remove add.gtk3.support.patch: new upstream release supports GTK3.
   * Remove ignore.pc.translations.patch: as add.gtk3.support.patch is removed,
     this patch is no longer needed.
+  * Add fix-mhash-segmentation-fault.patch to avoid mhash bug #653072.
   * debian/rules: 
     - Remove dh_auto_clean override: it is no longer needed.
     - Enable the mhash library.

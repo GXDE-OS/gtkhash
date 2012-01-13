@@ -1,0 +1,11 @@
+--- a/src/hash/hash-lib-mhash.c
++++ b/src/hash/hash-lib-mhash.c
+@@ -133,7 +133,7 @@
+ 		return false;
+ 	}
+ 
+-	mhash_deinit(data.thread, NULL);
++	free(mhash_end(data.thread));
+ 
+ 	return true;
+ }
