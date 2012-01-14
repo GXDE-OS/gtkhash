@@ -21,7 +21,5 @@ override_dh_install:
 
 override_dh_auto_install:
 	dh_auto_install
-	mkdir -p debian/thunar-gtkhash/usr/lib/$(DEB_HOST_MULTIARCH)/thunarx-2/
-	cp -a src/thunar/.libs/libgtkhash-properties.so debian/thunar-gtkhash/usr/lib/$(DEB_HOST_MULTIARCH)/thunarx-2/
 	# Make sure there will be no *.la file
 	find debian -name "*.la" -delete

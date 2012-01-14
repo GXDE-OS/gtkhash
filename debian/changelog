@@ -13,10 +13,9 @@ gtkhash (0.6.0-1) unstable; urgency=low
     extensions from the standalone program:
     - debian/control: add libthunarx-2-dev dependency, add gtkhash-common, 
       nautilus-gtkhash and thunar-gtkhash paragraphs.
-    - debian/rules: enable nautilus and thunar extensions and install 
-      libgtkhash-properties.so in its suitable directory.
-    - debian/gtkhash.install, debian/nautilus-gtkhash.install: specify where 
-      to install each file.
+    - debian/rules: enable nautilus and thunar extensions..
+    - debian/gtkhash.install, debian/nautilus-gtkhash.install, 
+      debian/thunar-gtkhash.install: where to install each file.
 
  -- Mònica Ramírez Arceda <monica@probeta.net>  Wed, 21 Dec 2011 11:28:33 +0100
 
