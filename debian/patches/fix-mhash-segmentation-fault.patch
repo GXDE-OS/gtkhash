@@ -1,3 +1,8 @@
+Description: mhash causes a segmentation fault (described in #653072). 
+             This patch avoids this error using mhash_end instead of mhash_deinit.
+Author: Mònica Ramírez Arceda <monica@probeta.net>
+Last-Update: 2012-01-13
+
 --- a/src/hash/hash-lib-mhash.c
 +++ b/src/hash/hash-lib-mhash.c
 @@ -133,7 +133,7 @@
