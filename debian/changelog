@@ -8,6 +8,7 @@ gtkhash (0.6.0-1) unstable; urgency=low
   * debian/rules: 
     - Remove dh_auto_clean override: it is no longer needed.
     - Enable the mhash library.
+    - Add --list-missing option to dh_install.
   * Split the package in four binary packages to separate nautilus and thunar
     extensions from the standalone program:
     - debian/control: add libthunarx-2-dev dependency, add gtkhash-common, 

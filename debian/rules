@@ -16,6 +16,9 @@ override_dh_installchangelogs:
 override_dh_makeshlibs:
 	dh_makeshlibs -Xlibgtkhash-properties
 
+override_dh_install:
+	dh_install --list-missing
+
 override_dh_auto_install:
 	dh_auto_install
 	mkdir -p debian/thunar-gtkhash/usr/lib/$(DEB_HOST_MULTIARCH)/thunarx-2/
