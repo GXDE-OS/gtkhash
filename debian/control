@@ -26,7 +26,7 @@ Description: GTK+ utility for computing checksums and more
  SHA256, SHA512, RIPEMD, TIGER and WHIRLPOOL.
 
 Package: gtkhash-common
-Architecture: any
+Architecture: all
 Depends: ${misc:Depends}
 Description: common files for gtkhash extensions
  This package has the common files you need to install gtkhash
