@@ -1,6 +1,7 @@
-Description: mhash causes a segmentation fault (described in #653072). 
+Description: mhash causes a segmentation fault. 
              This patch avoids this error using mhash_end instead of mhash_deinit.
 Author: Mònica Ramírez Arceda <monica@probeta.net>
+Bug-Debian: http://bugs.debian.org/653072
 Last-Update: 2012-01-13
 
 --- a/src/hash/hash-lib-mhash.c
