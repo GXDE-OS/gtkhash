@@ -16,6 +16,8 @@ gtkhash (0.6.0-1) unstable; urgency=low
     - debian/rules: enable nautilus and thunar extensions..
     - debian/gtkhash.install, debian/nautilus-gtkhash.install, 
       debian/thunar-gtkhash.install: where to install each file.
+  * debian/gtkhash.1: change reference to mhash manpage, it is in section 3 
+    instead of section 1.
 
  -- Mònica Ramírez Arceda <monica@probeta.net>  Wed, 21 Dec 2011 11:28:33 +0100
 
