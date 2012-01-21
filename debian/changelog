@@ -1,7 +1,7 @@
 gtkhash (0.6.0-2) unstable; urgency=low
 
-  * Tighten up the dependency of nautilus-gtkhash and thunar-gtkhash 
-    on gtkhash version.
+  * Force nautilus-gtkhash to break with gtkhash (<< 0.6.0): 
+    they have a file in common.
 
  -- Mònica Ramírez Arceda <monica@probeta.net>  Sat, 21 Jan 2012 16:06:40 +0100
 

@@ -38,10 +38,11 @@ Description: common files for gtkhash extensions
 
 Package: nautilus-gtkhash
 Architecture: any
-Depends: gtkhash (= ${binary:Version}),
+Depends: gtkhash,
  gtkhash-common (= ${source:Version}), 
  ${shlibs:Depends},
  ${misc:Depends}
+Breaks: gtkhash (<< 0.6.0)
 Description: nautilus extension for computing checksums and more using gtkhash
  The GtkHash extension for nautilus which allows users to compute
  message digests or checksums using the mhash library.
@@ -50,7 +51,7 @@ Description: nautilus extension for computing checksums and more using gtkhash
 
 Package: thunar-gtkhash
 Architecture: any
-Depends: gtkhash (= ${binary:Version}),
+Depends: gtkhash,
  gtkhash-common (= ${source:Version}), 
  ${shlibs:Depends},
  ${misc:Depends}
