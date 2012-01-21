@@ -17,7 +17,8 @@ Vcs-Browser: http://git.debian.org/?p=collab-maint/gtkhash.git
 
 Package: gtkhash
 Architecture: any
-Depends: ${shlibs:Depends},
+Depends: gtkhash-common (= ${source:Version}),
+ ${shlibs:Depends},
  ${misc:Depends}
 Description: GTK+ utility for computing checksums and more
  GtkHash is a small GTK+ utility which allows users to compute
