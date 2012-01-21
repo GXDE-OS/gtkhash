@@ -38,7 +38,7 @@ Description: common files for gtkhash extensions
 
 Package: nautilus-gtkhash
 Architecture: any
-Depends: gtkhash,
+Depends: gtkhash (= ${binary:Version}),
  gtkhash-common (= ${source:Version}), 
  ${shlibs:Depends},
  ${misc:Depends}
@@ -50,7 +50,7 @@ Description: nautilus extension for computing checksums and more using gtkhash
 
 Package: thunar-gtkhash
 Architecture: any
-Depends: gtkhash,
+Depends: gtkhash (= ${binary:Version}),
  gtkhash-common (= ${source:Version}), 
  ${shlibs:Depends},
  ${misc:Depends}

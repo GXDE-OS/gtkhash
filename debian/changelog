@@ -1,3 +1,10 @@
+gtkhash (0.6.0-2) unstable; urgency=low
+
+  * Tighten up the dependency of nautilus-gtkhash and thunar-gtkhash 
+    on gtkhash version.
+
+ -- Mònica Ramírez Arceda <monica@probeta.net>  Sat, 21 Jan 2012 16:06:40 +0100
+
 gtkhash (0.6.0-1) unstable; urgency=low
 
   * New upstream release.
