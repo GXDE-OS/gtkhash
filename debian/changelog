@@ -1,3 +1,10 @@
+gtkhash (0.6.0-3) unstable; urgency=low
+
+  * Force gtkhash-common to break with gtkhash (<< 0.6.0):
+    they have files in common. (Closes: #656842)
+
+ -- Mònica Ramírez Arceda <monica@probeta.net>  Mon, 23 Jan 2012 01:20:23 +0100
+
 gtkhash (0.6.0-2) unstable; urgency=low
 
   * Force nautilus-gtkhash to break with gtkhash (<< 0.6.0): 
