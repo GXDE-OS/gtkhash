@@ -7,6 +7,7 @@ gtkhash (0.6.0-4) unstable; urgency=low
     - Bump to Standards-Version 3.9.3. No changes required. 
   * Remove fix-mhash-segmentation-fault.patch: #653072 is fixed, therefore 
     this patch is not needed anymore.
+  * debian/rules: enable security hardening build flags.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 23 Jun 2012 22:43:29 +0200
 
