@@ -1,3 +1,9 @@
+gtkhash (0.6.0-4) unstable; urgency=low
+
+  * debian/control: update Maintainer field with Debian email.
+
+ -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 23 Jun 2012 22:43:29 +0200
+
 gtkhash (0.6.0-3) unstable; urgency=low
 
   * Force gtkhash-common to break with gtkhash (<< 0.6.0):
