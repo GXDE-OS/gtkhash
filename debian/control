@@ -11,7 +11,7 @@ Build-Depends: debhelper (>= 9),
  libgconf2-dev(>= 2.32.0),
  intltool (>= 0.40.6)
 Homepage: http://gtkhash.sourceforge.net
-Standards-Version: 3.9.2
+Standards-Version: 3.9.3
 Vcs-Git: git://git.debian.org/collab-maint/gtkhash.git
 Vcs-Browser: http://git.debian.org/?p=collab-maint/gtkhash.git
 
