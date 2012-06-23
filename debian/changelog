@@ -1,6 +1,9 @@
 gtkhash (0.6.0-4) unstable; urgency=low
 
-  * debian/control: update Maintainer field with Debian email.
+  * debian/compat: update to 9.
+  * debian/control: 
+    - Update Maintainer field with Debian email.
+    - Update to debhelper 9. 
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 23 Jun 2012 22:43:29 +0200
 
