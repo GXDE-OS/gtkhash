@@ -5,6 +5,8 @@ gtkhash (0.6.0-4) unstable; urgency=low
     - Update Maintainer field with Debian email.
     - Update to debhelper 9. 
     - Bump to Standards-Version 3.9.3. No changes required. 
+  * Remove fix-mhash-segmentation-fault.patch: #653072 is fixed, therefore 
+    this patch is not needed anymore.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 23 Jun 2012 22:43:29 +0200
 
