@@ -1,10 +1,10 @@
 AC_PREREQ([2.61])
-AC_INIT([GtkHash], [0.6.0])
+AC_INIT([GtkHash], [0.7.0])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR([src/main.c])
 AC_CONFIG_AUX_DIR([build-aux])
 AC_CONFIG_MACRO_DIR([m4])
-AM_INIT_AUTOMAKE([1.11 check-news])
+AM_INIT_AUTOMAKE([1.11 check-news dist-xz])
 AM_SILENT_RULES([yes])
 
 AC_PROG_CC_C99
@@ -47,12 +47,8 @@ AC_SUBST([GTKHASH_CFLAGS])
 
 PKG_PROG_PKG_CONFIG
 
-PKG_CHECK_MODULES([GLIB], [glib-2.0 >= 2.28])
+PKG_CHECK_MODULES([GLIB], [glib-2.0 >= 2.32])
 GLIB_GSETTINGS
-
-PKG_CHECK_MODULES([GTHREAD], [gthread-2.0])
-AC_SUBST([GTHREAD_CFLAGS])
-AC_SUBST([GTHREAD_LIBS])
 
 AC_MSG_CHECKING([which GTK+ version to use])
 AC_ARG_WITH([gtk],
@@ -141,6 +137,39 @@ if test "${enable_libcrypto}" = "yes" ; then
 	AC_DEFINE([ENABLE_LIBCRYPTO], [1])
 fi
 
+AC_MSG_CHECKING([whether to use PolarSSL])
+AC_ARG_ENABLE([polarssl],
+	[AS_HELP_STRING([--enable-polarssl], [use PolarSSL])],
+	[enable_polarssl="${enableval}"], [enable_polarssl="no"])
+AC_MSG_RESULT(["${enable_polarssl}"])
+AM_CONDITIONAL([ENABLE_POLARSSL], [test "${enable_polarssl}" = "yes"])
+AC_DEFINE([ENABLE_POLARSSL], [0], [Use PolarSSL])
+
+if test "${enable_polarssl}" = "yes" ; then
+	AC_CHECK_HEADER([polarssl/md.h], [:], [AC_MSG_ERROR([polarssl headers not found])])
+	AC_CHECK_LIB([polarssl], [md_update], [:], [AC_MSG_ERROR([polarssl library not found])])
+	POLARSSL_LIBS="-lpolarssl"
+	AC_SUBST([POLARSSL_LIBS])
+	hash_libs="${hash_libs} polarssl"
+	AC_DEFINE([ENABLE_POLARSSL], [1])
+fi
+
+AC_MSG_CHECKING([whether to use Nettle])
+AC_ARG_ENABLE([nettle],
+	[AS_HELP_STRING([--enable-nettle], [use Nettle])],
+	[enable_nettle="${enableval}"], [enable_nettle="no"])
+AC_MSG_RESULT(["${enable_nettle}"])
+AM_CONDITIONAL([ENABLE_NETTLE], [test "${enable_nettle}" = "yes"])
+AC_DEFINE([ENABLE_NETTLE], [0], [Use Nettle])
+
+if test "${enable_nettle}" = "yes" ; then
+	PKG_CHECK_MODULES([NETTLE], [nettle])
+	AC_SUBST([NETTLE_CFLAGS])
+	AC_SUBST([NETTLE_LIBS])
+	hash_libs="${hash_libs} nettle"
+	AC_DEFINE([ENABLE_NETTLE], [1])
+fi
+
 AC_MSG_CHECKING([whether to use NSS])
 AC_ARG_ENABLE([nss],
 	[AS_HELP_STRING([--enable-nss], [use NSS])],
@@ -196,7 +225,7 @@ AM_CONDITIONAL([ENABLE_MD6], [test "${enable_internal_md6}" = "yes"])
 AC_DEFINE([ENABLE_MD6], [0], [Use MD6])
 
 if test "${enable_internal_md6}" = "yes" ; then
-	hash_libs="${hash_libs} md6"
+	hash_libs="${hash_libs} internal_md6"
 	AC_DEFINE([ENABLE_MD6], [1])
 fi
 
@@ -225,6 +254,22 @@ if test "${enable_nautilus}" = "yes" ; then
 	AC_SUBST([NAUTILUS_EXTENSION_DIR])
 fi
 
+AC_MSG_CHECKING([whether to build the Nemo extension])
+AC_ARG_ENABLE([nemo],
+	[AS_HELP_STRING([--enable-nemo], [build the Nemo extension])],
+	[enable_nemo="${enableval}"], [enable_nemo="no"])
+AC_MSG_RESULT(["${enable_nemo}"])
+AM_CONDITIONAL([ENABLE_NEMO], [test "${enable_nemo}" = "yes"])
+
+if test "${enable_nemo}" = "yes" ; then
+	# Check for nemo
+	PKG_CHECK_MODULES([NEMO], [libnemo-extension])
+	AC_SUBST([NEMO_CFLAGS])
+	AC_SUBST([NEMO_LIBS])
+	NEMO_EXTENSION_DIR=`${PKG_CONFIG} --variable=extensiondir libnemo-extension`
+	AC_SUBST([NEMO_EXTENSION_DIR])
+fi
+
 AC_MSG_CHECKING([whether to build the Thunar extension])
 AC_ARG_ENABLE([thunar],
 	[AS_HELP_STRING([--enable-thunar], [build the Thunar extension])],
@@ -241,7 +286,8 @@ if test "${enable_thunar}" = "yes" ; then
 	AC_SUBST([THUNAR_EXTENSION_DIR])
 fi
 
-AM_CONDITIONAL([ENABLE_NAUTILUS_DATA], [test "${enable_nautilus}" = "yes" || test "${enable_thunar}" = "yes"])
+AM_CONDITIONAL([ENABLE_NAUTILUS_DATA],
+	[test "${enable_nautilus}" = "yes" || test "${enable_nemo}" == "yes" || test "${enable_thunar}" = "yes"])
 AM_CONDITIONAL([ENABLE_NLS], [test "${enable_nls}" != "no"])
 
 if test "${enable_nls}" = "no" ; then
@@ -266,6 +312,7 @@ AC_CONFIG_FILES([po/Makefile.in])
 AC_CONFIG_FILES([src/Makefile])
 AC_CONFIG_FILES([src/hash/Makefile])
 AC_CONFIG_FILES([src/nautilus/Makefile])
+AC_CONFIG_FILES([src/nemo/Makefile])
 AC_CONFIG_FILES([src/thunar/Makefile])
 AC_OUTPUT
 
@@ -273,6 +320,7 @@ echo
 echo "Interfaces:"
 echo "  gtkhash: ${enable_gtkhash} (gtk+-${with_gtk})"
 echo "  gtkhash-nautilus: ${enable_nautilus}"
+echo "  gtkhash-nemo: ${enable_nemo}"
 echo "  gtkhash-thunar: ${enable_thunar}"
 
 gcrypt_funcs="
@@ -295,7 +343,7 @@ linux_crypto_funcs="
 	RIPEMD128 RIPEMD160 RIPEMD256 RIPEMD320
 	TIGER128 TIGER160 TIGER192
 	WHIRLPOOL"
-md6_funcs="
+internal_md6_funcs="
 	MD6-224 MD6-256 MD6-384 MD6-512"
 mhash_funcs="
 	MD2 MD4 MD5
@@ -306,9 +354,18 @@ mhash_funcs="
 	HAVAL128-3 HAVAL160-3 HAVAL192-3 HAVAL224-3 HAVAL256-3
 	GOST
 	SNEFRU128 SNEFRU256"
+nettle_funcs="
+	MD2 MD4 MD5
+	SHA1 SHA224 SHA256 SHA384 SHA512
+	SHA3-224 SHA3-256 SHA3-384 SHA3-512
+	RIPEMD160
+	GOST"
 nss_funcs="
 	MD2 MD5
 	SHA1 SHA256 SHA384 SHA512"
+polarssl_funcs="
+	MD2 MD4 MD5
+	SHA1 SHA224 SHA256 SHA384 SHA512"
 zlib_funcs="
 	CRC32
 	ADLER32"
@@ -317,6 +374,7 @@ echo "Supported Hash Functions:"
 for func in \
 	MD2 MD4 MD5 MD6-224 MD6-256 MD6-384 MD6-512 \
 	SHA0 SHA1 SHA224 SHA256 SHA384 SHA512 \
+	SHA3-224 SHA3-256 SHA3-384 SHA3-512 \
 	RIPEMD128 RIPEMD160 RIPEMD256 RIPEMD320 \
 	TIGER128 TIGER160 TIGER192 \
 	WHIRLPOOL \
