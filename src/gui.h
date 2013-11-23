@@ -1,5 +1,5 @@
 /*
- *   Copyright (C) 2007-2011 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2013 Tristan Heaven <tristanheaven@gmail.com>
  *
  *   This file is part of GtkHash.
  *
@@ -52,7 +52,7 @@ enum gui_state_e {
 
 extern struct gui_s {
 	GtkWindow *window;
-	GtkMenuItem *menuitem_file, *menuitem_save_as, *menuitem_quit;
+	GtkMenuItem *menuitem_save_as, *menuitem_quit;
 	GtkMenuItem *menuitem_edit;
 	GtkMenuItem *menuitem_cut, *menuitem_copy, *menuitem_paste;
 	GtkMenuItem *menuitem_delete, *menuitem_select_all, *menuitem_prefs;
@@ -95,6 +95,8 @@ extern struct gui_s {
 
 void gui_init(const char *datadir);
 unsigned int gui_add_uris(GSList *uris, enum gui_view_e view);
+void gui_add_check(const char *check);
+void gui_add_text(const char *text);
 void gui_error(const char *message);
 void gui_run(void);
 void gui_deinit(void);

@@ -18,11 +18,17 @@
 /* Use mhash */
 #undef ENABLE_MHASH
 
+/* Use Nettle */
+#undef ENABLE_NETTLE
+
 /* always defined to indicate that i18n is enabled */
 #undef ENABLE_NLS
 
 /* Use NSS */
 #undef ENABLE_NSS
+
+/* Use PolarSSL */
+#undef ENABLE_POLARSSL
 
 /* Use zlib */
 #undef ENABLE_ZLIB
