@@ -1,3 +1,9 @@
+gtkhash (0.7.0-1) UNRELEASED; urgency=low
+
+  * New upstream release.
+
+ -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 23 Nov 2013 18:27:35 +0100
+
 gtkhash (0.6.0-4) unstable; urgency=low
 
   * debian/compat: update to 9.
