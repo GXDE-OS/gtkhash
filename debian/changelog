@@ -1,6 +1,13 @@
 gtkhash (0.7.0-1) UNRELEASED; urgency=low
 
   * New upstream release.
+  * Add nemo extension, a new binary package with name nemo-gtkhash is
+    provided:
+    - debian/control: add nemo-gtkhassh paragraph and
+                      libnemo-extension-dev dependency.
+    - debian/rules: enable nemo extension.
+    - debian/nemo-gtkhash.install: install needed file to provide nemo
+      extension.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 23 Nov 2013 18:27:35 +0100
 
