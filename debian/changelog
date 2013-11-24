@@ -8,6 +8,7 @@ gtkhash (0.7.0-1) UNRELEASED; urgency=low
     - debian/rules: enable nemo extension.
     - debian/nemo-gtkhash.install: install needed file to provide nemo
       extension.
+  * debian/control: bump to Standards-Version 3.9.5. No changes required.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 23 Nov 2013 18:27:35 +0100
 
