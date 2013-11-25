@@ -1,0 +1,15 @@
+Description: Don't hide the real compiler flags to allow automatic checks for
+             missing (hardening) flags via blhc. It avoids buildd log scanner
+             tag W-compiler-flags-hidden.
+Author: Mònica Ramírez Arceda <monica@debian.org>
+Last-Update: 2013-11-25
+--- a/configure.ac
++++ b/configure.ac
+@@ -5,7 +5,6 @@
+ AC_CONFIG_AUX_DIR([build-aux])
+ AC_CONFIG_MACRO_DIR([m4])
+ AM_INIT_AUTOMAKE([1.11 check-news dist-xz])
+-AM_SILENT_RULES([yes])
+ 
+ AC_PROG_CC_C99
+ AM_PROG_CC_C_O

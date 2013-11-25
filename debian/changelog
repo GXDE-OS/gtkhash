@@ -12,6 +12,8 @@ gtkhash (0.7.0-1) UNRELEASED; urgency=low
     - Bump to Standards-Version 3.9.5. No changes required.
     - Use canonical URIs in VCS-* fields.
   * debian/gtkhash.desktop: add Keywords key.
+  * debian/patches/10-avoid-silent-rules.patch: don't hide the real compiler
+    flags to allow automatic checks for missing (hardening) flags via blhc.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 23 Nov 2013 18:27:35 +0100
 
