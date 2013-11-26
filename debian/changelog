@@ -1,4 +1,4 @@
-gtkhash (0.7.0-1) UNRELEASED; urgency=low
+gtkhash (0.7.0-1) unstable; urgency=low
 
   * New upstream release.
   * Add nemo extension, a new binary package with name nemo-gtkhash is
@@ -17,7 +17,7 @@ gtkhash (0.7.0-1) UNRELEASED; urgency=low
   * debian/rules: Update config.{guess,sub} files via autotools_dev.
     (Closes: #727889)
 
- -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 23 Nov 2013 18:27:35 +0100
+ -- Mònica Ramírez Arceda <monica@debian.org>  Tue, 26 Nov 2013 09:44:49 +0100
 
 gtkhash (0.6.0-4) unstable; urgency=low
 
