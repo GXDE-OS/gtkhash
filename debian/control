@@ -3,7 +3,7 @@ Section: utils
 Priority: optional
 Maintainer: Mònica Ramírez Arceda <monica@debian.org> 
 Build-Depends: debhelper (>= 9),
- autotools-dev,
+ dh-autoreconf,
  libmhash-dev,
  libgtk-3-dev (>= 3.0.0),
  libnautilus-extension-dev (>= 3.0),
