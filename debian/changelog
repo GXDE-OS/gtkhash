@@ -1,10 +1,10 @@
-gtkhash (0.7.0-2) UNRELEASED; urgency=medium
+gtkhash (0.7.0-2) unstable; urgency=medium
 
   * Use dh-autoreconf instead of autotools-dev to also fix FTBFS on ppc64el by
     getting new libtool macros (still updates config.{sub,guess}). Thanks to
     Logan Rosen <logan@ubuntu.com>! (Closes: #744589)
 
- -- Mònica Ramírez Arceda <monica@debian.org>  Tue, 22 Apr 2014 18:09:31 +0200
+ -- Mònica Ramírez Arceda <monica@debian.org>  Tue, 22 Apr 2014 20:55:04 +0200
 
 gtkhash (0.7.0-1) unstable; urgency=low
 
