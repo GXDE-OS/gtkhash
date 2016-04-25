@@ -24,3 +24,15 @@ override_dh_auto_install:
 	dh_auto_install
 	# Make sure there will be no *.la file
 	find debian -name "*.la" -delete
+
+override_dh_autoreconf:
+	mv m4/glib-gettext.m4 m4/glib-gettext.m4.old
+	# Replace glib-gettext.m4 with a newest file
+	cp /usr/share/aclocal/glib-gettext.m4 m4/
+	dh_autoreconf --as-needed
+
+# Replace the upstream M4 files.
+override_dh_clean:
+	dh_clean
+	# Restore upstream glib-gettext.m4
+	[ ! -f m4/glib-gettext.m4.old ] || mv m4/glib-gettext.m4.old m4/glib-gettext.m4
