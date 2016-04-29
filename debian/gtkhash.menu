@@ -1,2 +1,0 @@
-?package(gtkhash):needs="X11" section="Applications/File Management"\
-  title="gtkhash" command="/usr/bin/gtkhash" icon="/usr/share/pixmaps/gtkhash.xpm"
