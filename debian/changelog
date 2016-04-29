@@ -6,6 +6,7 @@ gtkhash (0.7.0-3) UNRELEASED; urgency=medium
   * Remove repeated license in debian/copyright.
   * Remove Debian menu file, deprecated in favor of desktop file.
   * Upgrade to Standards-Version 3.9.8.
+  * Add -n flag to gzip to avoid timestamps and make the package reproducible.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Mon, 25 Apr 2016 22:46:15 +0200
 
