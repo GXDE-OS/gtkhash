@@ -1,8 +1,11 @@
 gtkhash (1.0-1) UNRELEASED; urgency=medium
 
   * New upstream release.
+  * Update patches:
+    - 10-avoid-silent-rules.patch: updated.
+    - 20-remove-timestamp.patch: removed.
 
- -- Mònica Ramírez Arceda <monica@debian.org>  Sun, 15 Jan 2017 16:09:16 +0100
+ -- Mònica Ramírez Arceda <monica@debian.org>  Sun, 15 Jan 2017 16:39:27 +0100
 
 gtkhash (0.7.0-4) unstable; urgency=medium
 
