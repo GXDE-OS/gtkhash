@@ -1,5 +1,5 @@
 /*
- *   Copyright (C) 2007-2013 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2016 Tristan Heaven <tristan@tristanheaven.net>
  *
  *   This file is part of GtkHash.
  *
@@ -14,7 +14,7 @@
  *   GNU General Public License for more details.
  *
  *   You should have received a copy of the GNU General Public License
- *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
+ *   along with GtkHash. If not, see <https://gnu.org/licenses/gpl-2.0.txt>.
  */
 
 #ifndef GTKHASH_GUI_H
@@ -33,6 +33,8 @@
 #endif
 
 #include "hash.h"
+#include "uri-digest.h"
+#include "hash/hash-func.h"
 
 #define GUI_VIEW_IS_VALID(X) (((X) >= 0) && ((X) <= GUI_VIEW_FILE_LIST))
 #define GUI_STATE_IS_VALID(X) (((X) >= 0) && ((X) <= GUI_STATE_BUSY))
@@ -52,7 +54,7 @@ enum gui_state_e {
 
 extern struct gui_s {
 	GtkWindow *window;
-	GtkMenuItem *menuitem_save_as, *menuitem_quit;
+	GtkMenuItem *menuitem_open, *menuitem_save_as, *menuitem_quit;
 	GtkMenuItem *menuitem_edit;
 	GtkMenuItem *menuitem_cut, *menuitem_copy, *menuitem_paste;
 	GtkMenuItem *menuitem_delete, *menuitem_select_all, *menuitem_prefs;
@@ -82,9 +84,14 @@ extern struct gui_s {
 	GtkProgressBar *progressbar;
 	GtkButton *button_hash, *button_stop;
 	GtkDialog *dialog;
+#if (GTK_MAJOR_VERSION > 2)
+	GtkGrid *dialog_grid;
+#else
 	GtkTable *dialog_table;
+#endif
 	GtkComboBox *dialog_combobox;
 	GtkButton *dialog_button_close;
+	enum gui_view_e view;
 	struct {
 		GtkToggleButton *button;
 		GtkLabel *label;
@@ -93,24 +100,25 @@ extern struct gui_s {
 	} hash_widgets[HASH_FUNCS_N];
 } gui;
 
-void gui_init(const char *datadir);
-unsigned int gui_add_uris(GSList *uris, enum gui_view_e view);
+void gui_init(void);
+unsigned int gui_add_ud_list(GSList *ud_list, enum gui_view_e view);
 void gui_add_check(const char *check);
 void gui_add_text(const char *text);
 void gui_error(const char *message);
 void gui_run(void);
 void gui_deinit(void);
-void gui_set_view(const enum gui_view_e view);
-enum gui_view_e gui_get_view(void);
-void gui_set_digest_format(const enum digest_format_e format);
+void gui_set_view(enum gui_view_e view);
+void gui_set_digest_format(enum digest_format_e format);
 enum digest_format_e gui_get_digest_format(void);
 const uint8_t *gui_get_hmac_key(size_t *key_size);
+void gui_enable_hash_func(enum hash_func_e id);
+void gui_update_hash_func_labels(bool hmac_enabled);
 void gui_update(void);
 void gui_clear_digests(void);
-void gui_clear_all_digests(void);
 void gui_check_digests(void);
-void gui_set_state(const enum gui_state_e state);
-enum gui_state_e gui_get_state(void);
+void gui_set_state(enum gui_state_e state);
 bool gui_is_maximised(void);
+void gui_start_hash(void);
+void gui_stop_hash(void);
 
 #endif

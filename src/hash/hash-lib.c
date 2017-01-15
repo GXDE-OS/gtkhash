@@ -1,5 +1,5 @@
 /*
- *   Copyright (C) 2007-2013 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2016 Tristan Heaven <tristan@tristanheaven.net>
  *
  *   This file is part of GtkHash.
  *
@@ -14,7 +14,7 @@
  *   GNU General Public License for more details.
  *
  *   You should have received a copy of the GNU General Public License
- *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
+ *   along with GtkHash. If not, see <https://gnu.org/licenses/gpl-2.0.txt>.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -30,39 +30,48 @@
 #include "hash-func.h"
 #include "hmac.h"
 
+#if ENABLE_BLAKE2
+	HASH_LIB_DECL(blake2)
+#endif
 #if ENABLE_GCRYPT
-	#include "hash-lib-gcrypt.h"
+	HASH_LIB_DECL(gcrypt)
 #endif
 #if ENABLE_GLIB_CHECKSUMS
-	#include "hash-lib-glib.h"
+	HASH_LIB_DECL(glib)
 #endif
 #if ENABLE_LIBCRYPTO
-	#include "hash-lib-crypto.h"
+	HASH_LIB_DECL(crypt)
 #endif
 #if ENABLE_LINUX_CRYPTO
-	#include "hash-lib-linux.h"
+	HASH_LIB_DECL(linux)
+#endif
+#if ENABLE_MBEDTLS
+	HASH_LIB_DECL(mbedtls)
 #endif
 #if ENABLE_MD6
-	#include "hash-lib-md6.h"
+	HASH_LIB_DECL(md6)
 #endif
 #if ENABLE_MHASH
-	#include "hash-lib-mhash.h"
+	HASH_LIB_DECL(mhash)
 #endif
 #if ENABLE_NETTLE
-	#include "hash-lib-nettle.h"
+	HASH_LIB_DECL(nettle)
 #endif
 #if ENABLE_NSS
-	#include "hash-lib-nss.h"
+	HASH_LIB_DECL(nss)
 #endif
 #if ENABLE_POLARSSL
-	#include "hash-lib-polarssl.h"
+	HASH_LIB_DECL(polarssl)
 #endif
 #if ENABLE_ZLIB
-	#include "hash-lib-zlib.h"
+	HASH_LIB_DECL(zlib)
 #endif
 
 enum hash_lib_e {
-	HASH_LIB_INVALID = 0,
+	HASH_LIB_INVALID = -1,
+#if ENABLE_BLAKE2
+	HASH_LIB_BLAKE2,
+#endif
 #if ENABLE_GCRYPT
 	HASH_LIB_GCRYPT,
 #endif
@@ -74,6 +83,9 @@ enum hash_lib_e {
 #endif
 #if ENABLE_LINUX_CRYPTO
 	HASH_LIB_LINUX,
+#endif
+#if ENABLE_MBEDTLS
+	HASH_LIB_MBEDTLS,
 #endif
 #if ENABLE_MD6
 	HASH_LIB_MD6,
@@ -100,47 +112,83 @@ static enum hash_lib_e hash_libs[HASH_FUNCS_N];
 
 static void gtkhash_hash_lib_init_once(void)
 {
+	// Init all lib selections to be invalid
+	for (enum hash_func_e i = 0; i < HASH_FUNCS_N; i++)
+		hash_libs[i] = HASH_LIB_INVALID;
+
 	// Note: Preferred lib selections are defined by the order used here
-	for (int i = 0; i < HASH_FUNCS_N; i++) {
+	for (enum hash_func_e i = 0; i < HASH_FUNCS_N; i++) {
 #if ENABLE_ZLIB
-		if (!hash_libs[i] && gtkhash_hash_lib_zlib_is_supported(i))
+		if (gtkhash_hash_lib_zlib_is_supported(i)) {
 			hash_libs[i] = HASH_LIB_ZLIB;
+			continue;
+		}
 #endif
 #if ENABLE_LINUX_CRYPTO
-		if (!hash_libs[i] && gtkhash_hash_lib_linux_is_supported(i))
+		if (gtkhash_hash_lib_linux_is_supported(i)) {
 			hash_libs[i] = HASH_LIB_LINUX;
+			continue;
+		}
 #endif
 #if ENABLE_GCRYPT
-		if (!hash_libs[i] && gtkhash_hash_lib_gcrypt_is_supported(i))
+		if (gtkhash_hash_lib_gcrypt_is_supported(i)) {
 			hash_libs[i] = HASH_LIB_GCRYPT;
+			continue;
+		}
 #endif
 #if ENABLE_LIBCRYPTO
-		if (!hash_libs[i] && gtkhash_hash_lib_crypto_is_supported(i))
+		if (gtkhash_hash_lib_crypto_is_supported(i)) {
 			hash_libs[i] = HASH_LIB_CRYPTO;
+			continue;
+		}
+#endif
+#if ENABLE_MBEDTLS
+		if (gtkhash_hash_lib_mbedtls_is_supported(i)) {
+			hash_libs[i] = HASH_LIB_MBEDTLS;
+			continue;
+		}
 #endif
 #if ENABLE_POLARSSL
-		if (!hash_libs[i] && gtkhash_hash_lib_polarssl_is_supported(i))
+		if (gtkhash_hash_lib_polarssl_is_supported(i)) {
 			hash_libs[i] = HASH_LIB_POLARSSL;
+			continue;
+		}
 #endif
 #if ENABLE_NETTLE
-		if (!hash_libs[i] && gtkhash_hash_lib_nettle_is_supported(i))
+		if (gtkhash_hash_lib_nettle_is_supported(i)) {
 			hash_libs[i] = HASH_LIB_NETTLE;
+			continue;
+		}
 #endif
 #if ENABLE_NSS
-		if (!hash_libs[i] && gtkhash_hash_lib_nss_is_supported(i))
+		if (gtkhash_hash_lib_nss_is_supported(i)) {
 			hash_libs[i] = HASH_LIB_NSS;
+			continue;
+		}
 #endif
 #if ENABLE_GLIB_CHECKSUMS
-		if (!hash_libs[i] && gtkhash_hash_lib_glib_is_supported(i))
+		if (gtkhash_hash_lib_glib_is_supported(i)) {
 			hash_libs[i] = HASH_LIB_GLIB;
+			continue;
+		}
 #endif
 #if ENABLE_MHASH
-		if (!hash_libs[i] && gtkhash_hash_lib_mhash_is_supported(i))
+		if (gtkhash_hash_lib_mhash_is_supported(i)) {
 			hash_libs[i] = HASH_LIB_MHASH;
+			continue;
+		}
+#endif
+#if ENABLE_BLAKE2
+		if (gtkhash_hash_lib_blake2_is_supported(i)) {
+			hash_libs[i] = HASH_LIB_BLAKE2;
+			continue;
+		}
 #endif
 #if ENABLE_MD6
-		if (!hash_libs[i] && gtkhash_hash_lib_md6_is_supported(i))
+		if (gtkhash_hash_lib_md6_is_supported(i)) {
 			hash_libs[i] = HASH_LIB_MD6;
+			continue;
+		}
 #endif
 	}
 }
@@ -163,17 +211,23 @@ void gtkhash_hash_lib_start(struct hash_func_s *func, const uint8_t *hmac_key,
 	g_assert(hash_libs[func->id] != HASH_LIB_INVALID);
 
 	static void (* const start_funcs[])(struct hash_func_s *) = {
+#if ENABLE_BLAKE2
+		[HASH_LIB_BLAKE2] = gtkhash_hash_lib_blake2_start,
+#endif
 #if ENABLE_GCRYPT
 		[HASH_LIB_GCRYPT] = gtkhash_hash_lib_gcrypt_start,
 #endif
 #if ENABLE_GLIB_CHECKSUMS
-		[HASH_LIB_GLIB]  = gtkhash_hash_lib_glib_start,
+		[HASH_LIB_GLIB] = gtkhash_hash_lib_glib_start,
 #endif
 #if ENABLE_LIBCRYPTO
 		[HASH_LIB_CRYPTO] = gtkhash_hash_lib_crypto_start,
 #endif
 #if ENABLE_LINUX_CRYPTO
 		[HASH_LIB_LINUX] = gtkhash_hash_lib_linux_start,
+#endif
+#if ENABLE_MBEDTLS
+		[HASH_LIB_MBEDTLS] = gtkhash_hash_lib_mbedtls_start,
 #endif
 #if ENABLE_MD6
 		[HASH_LIB_MD6] = gtkhash_hash_lib_md6_start,
@@ -197,7 +251,7 @@ void gtkhash_hash_lib_start(struct hash_func_s *func, const uint8_t *hmac_key,
 
 	start_funcs[hash_libs[func->id]](func);
 
-	if (hmac_key && (func->block_size > 0))
+	if (hmac_key && func->hmac_supported)
 		gtkhash_hmac_start(func, hmac_key, key_size);
 }
 
@@ -214,17 +268,23 @@ void gtkhash_hash_lib_update(struct hash_func_s *func, const uint8_t *buffer,
 	static void (* const update_funcs[])(struct hash_func_s *,
 		const uint8_t *, const size_t) =
 	{
+#if ENABLE_BLAKE2
+		[HASH_LIB_BLAKE2] = gtkhash_hash_lib_blake2_update,
+#endif
 #if ENABLE_GCRYPT
 		[HASH_LIB_GCRYPT] = gtkhash_hash_lib_gcrypt_update,
 #endif
 #if ENABLE_GLIB_CHECKSUMS
-		[HASH_LIB_GLIB]  = gtkhash_hash_lib_glib_update,
+		[HASH_LIB_GLIB] = gtkhash_hash_lib_glib_update,
 #endif
 #if ENABLE_LIBCRYPTO
 		[HASH_LIB_CRYPTO] = gtkhash_hash_lib_crypto_update,
 #endif
 #if ENABLE_LINUX_CRYPTO
 		[HASH_LIB_LINUX] = gtkhash_hash_lib_linux_update,
+#endif
+#if ENABLE_MBEDTLS
+		[HASH_LIB_MBEDTLS] = gtkhash_hash_lib_mbedtls_update,
 #endif
 #if ENABLE_MD6
 		[HASH_LIB_MD6] = gtkhash_hash_lib_md6_update,
@@ -258,17 +318,23 @@ void gtkhash_hash_lib_stop(struct hash_func_s *func)
 	g_assert(hash_libs[func->id] != HASH_LIB_INVALID);
 
 	static void (* const stop_funcs[])(struct hash_func_s *) = {
+#if ENABLE_BLAKE2
+		[HASH_LIB_BLAKE2] = gtkhash_hash_lib_blake2_stop,
+#endif
 #if ENABLE_GCRYPT
 		[HASH_LIB_GCRYPT] = gtkhash_hash_lib_gcrypt_stop,
 #endif
 #if ENABLE_GLIB_CHECKSUMS
-		[HASH_LIB_GLIB]  = gtkhash_hash_lib_glib_stop,
+		[HASH_LIB_GLIB] = gtkhash_hash_lib_glib_stop,
 #endif
 #if ENABLE_LIBCRYPTO
 		[HASH_LIB_CRYPTO] = gtkhash_hash_lib_crypto_stop,
 #endif
 #if ENABLE_LINUX_CRYPTO
 		[HASH_LIB_LINUX] = gtkhash_hash_lib_linux_stop,
+#endif
+#if ENABLE_MBEDTLS
+		[HASH_LIB_MBEDTLS] = gtkhash_hash_lib_mbedtls_stop,
 #endif
 #if ENABLE_MD6
 		[HASH_LIB_MD6] = gtkhash_hash_lib_md6_stop,
@@ -306,17 +372,23 @@ void gtkhash_hash_lib_finish(struct hash_func_s *func)
 	g_assert(hash_libs[func->id] != HASH_LIB_INVALID);
 
 	static uint8_t *(* const finish_libs[])(struct hash_func_s *, size_t *) = {
+#if ENABLE_BLAKE2
+		[HASH_LIB_BLAKE2] = gtkhash_hash_lib_blake2_finish,
+#endif
 #if ENABLE_GCRYPT
 		[HASH_LIB_GCRYPT] = gtkhash_hash_lib_gcrypt_finish,
 #endif
 #if ENABLE_GLIB_CHECKSUMS
-		[HASH_LIB_GLIB]  = gtkhash_hash_lib_glib_finish,
+		[HASH_LIB_GLIB] = gtkhash_hash_lib_glib_finish,
 #endif
 #if ENABLE_LIBCRYPTO
 		[HASH_LIB_CRYPTO] = gtkhash_hash_lib_crypto_finish,
 #endif
 #if ENABLE_LINUX_CRYPTO
 		[HASH_LIB_LINUX] = gtkhash_hash_lib_linux_finish,
+#endif
+#if ENABLE_MBEDTLS
+		[HASH_LIB_MBEDTLS] = gtkhash_hash_lib_mbedtls_finish,
 #endif
 #if ENABLE_MD6
 		[HASH_LIB_MD6] = gtkhash_hash_lib_md6_finish,

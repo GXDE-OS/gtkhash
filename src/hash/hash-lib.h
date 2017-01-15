@@ -1,5 +1,5 @@
 /*
- *   Copyright (C) 2007-2013 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2016 Tristan Heaven <tristan@tristanheaven.net>
  *
  *   This file is part of GtkHash.
  *
@@ -14,7 +14,7 @@
  *   GNU General Public License for more details.
  *
  *   You should have received a copy of the GNU General Public License
- *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
+ *   along with GtkHash. If not, see <https://gnu.org/licenses/gpl-2.0.txt>.
  */
 
 #ifndef GTKHASH_HASH_HASH_LIB_H
@@ -29,12 +29,21 @@
 
 #include "hash-func.h"
 
-bool gtkhash_hash_lib_is_supported(const enum hash_func_e id);
+bool gtkhash_hash_lib_is_supported(enum hash_func_e id);
 void gtkhash_hash_lib_start(struct hash_func_s *func, const uint8_t *hmac_key,
-	const size_t key_size);
+	size_t key_size);
 void gtkhash_hash_lib_update(struct hash_func_s *func, const uint8_t *buffer,
-	const size_t size);
+	size_t size);
 void gtkhash_hash_lib_stop(struct hash_func_s *func);
 void gtkhash_hash_lib_finish(struct hash_func_s *func);
+
+#define HASH_LIB_DECL(LIB) \
+	bool gtkhash_hash_lib_ ## LIB ## _is_supported(enum hash_func_e id); \
+	void gtkhash_hash_lib_ ## LIB ## _start(struct hash_func_s *func); \
+	void gtkhash_hash_lib_ ## LIB ## _update(struct hash_func_s *func, \
+		const uint8_t *buffer, size_t size); \
+	void gtkhash_hash_lib_ ## LIB ## _stop(struct hash_func_s *func); \
+	uint8_t *gtkhash_hash_lib_ ## LIB ## _finish(struct hash_func_s *func, \
+		size_t *size);
 
 #endif

@@ -1,5 +1,5 @@
 /*
- *   Copyright (C) 2007-2013 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2016 Tristan Heaven <tristan@tristanheaven.net>
  *
  *   This file is part of GtkHash.
  *
@@ -14,7 +14,7 @@
  *   GNU General Public License for more details.
  *
  *   You should have received a copy of the GNU General Public License
- *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
+ *   along with GtkHash. If not, see <https://gnu.org/licenses/gpl-2.0.txt>.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -30,12 +30,19 @@
 #include "properties-hash.h"
 #include "../hash/hash-func.h"
 
-#define PREFS_SCHEMA "apps.gtkhash-properties"
+#define PREFS_SCHEMA "org.gtkhash.plugin"
 #define PREFS_KEY_HASH_FUNCS "hash-functions"
 #define PREFS_KEY_SHOW_DISABLED_FUNCS "show-disabled-hash-functions"
 #define PREFS_BIND_FLAGS \
 	(G_SETTINGS_BIND_DEFAULT | \
 	 G_SETTINGS_BIND_GET_NO_CHANGES)
+
+static void gtkhash_properties_prefs_default_hash_funcs(struct page_s *page)
+{
+	for (int i = 0; i < HASH_FUNCS_N; i++)
+		if (HASH_FUNC_IS_DEFAULT(i) && page->funcs[i].supported)
+			page->funcs[i].enabled = true;
+}
 
 static void gtkhash_properties_prefs_load_hash_funcs(struct page_s *page)
 {
@@ -101,21 +108,18 @@ void gtkhash_properties_prefs_init(struct page_s *page)
 {
 	page->settings = NULL;
 
-	bool found = false;
-	const char * const *schemas = g_settings_list_schemas();
+	GSettingsSchema *schema = g_settings_schema_source_lookup(
+		g_settings_schema_source_get_default(), PREFS_SCHEMA, true);
 
-	for (int i = 0; schemas[i]; i++) {
-		if (g_strcmp0(schemas[i], PREFS_SCHEMA) == 0) {
-			found = true;
-			break;
-		}
-	}
-
-	if (found) {
+	if (schema) {
+		g_settings_schema_unref(schema);
 		page->settings = g_settings_new(PREFS_SCHEMA);
 		gtkhash_properties_prefs_load(page);
-	} else
+	} else {
 		g_warning("GSettings schema \"" PREFS_SCHEMA "\" not found");
+
+		gtkhash_properties_prefs_default_hash_funcs(page);
+	}
 }
 
 void gtkhash_properties_prefs_deinit(struct page_s *page)
