@@ -1,9 +1,9 @@
-gtkhash (0.7.0-4) UNRELEASED; urgency=medium
+gtkhash (0.7.0-4) unstable; urgency=medium
 
   * Install nautilus files. Nautilus has been multi-archified.
     Thanks to Jeremy Bicha! (Closes: #838743)
 
- -- Mònica Ramírez Arceda <monica@debian.org>  Mon, 03 Oct 2016 09:42:59 +0200
+ -- Mònica Ramírez Arceda <monica@debian.org>  Tue, 04 Oct 2016 14:28:11 +0200
 
 gtkhash (0.7.0-3) unstable; urgency=medium
 
