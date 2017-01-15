@@ -10,7 +10,9 @@ Build-Depends: debhelper (>= 9),
  libthunarx-2-dev,
  libnemo-extension-dev,
  libgconf2-dev(>= 2.32.0),
- intltool (>= 0.40.6)
+ intltool (>= 0.40.6),
+ xvfb,
+ xauth
 Homepage: http://gtkhash.sourceforge.net
 Standards-Version: 3.9.8
 Vcs-Git: https://anonscm.debian.org/git/collab-maint/gtkhash.git
