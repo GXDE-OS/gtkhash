@@ -1,3 +1,9 @@
+gtkhash (1.0-1) UNRELEASED; urgency=medium
+
+  * New upstream release.
+
+ -- Mònica Ramírez Arceda <monica@debian.org>  Sun, 15 Jan 2017 16:09:16 +0100
+
 gtkhash (0.7.0-4) unstable; urgency=medium
 
   * Install nautilus files. Nautilus has been multi-archified.
