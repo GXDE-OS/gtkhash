@@ -1,5 +1,5 @@
 /*
- *   Copyright (C) 2007-2013 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2016 Tristan Heaven <tristan@tristanheaven.net>
  *
  *   This file is part of GtkHash.
  *
@@ -14,7 +14,7 @@
  *   GNU General Public License for more details.
  *
  *   You should have received a copy of the GNU General Public License
- *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
+ *   along with GtkHash. If not, see <https://gnu.org/licenses/gpl-2.0.txt>.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -26,9 +26,10 @@
 #include <stdint.h>
 #include <glib.h>
 
-#include "hash-lib-glib.h"
 #include "hash-lib.h"
 #include "hash-func.h"
+
+HASH_LIB_DECL(glib)
 
 #define LIB_DATA ((struct hash_lib_glib_s *)func->lib_data)
 
@@ -41,15 +42,13 @@ static bool gtkhash_hash_lib_glib_set_type(const enum hash_func_e id,
 	GChecksumType *type)
 {
 	switch (id) {
-		case HASH_FUNC_MD5:
-			*type = G_CHECKSUM_MD5;
-			break;
-		case HASH_FUNC_SHA1:
-			*type = G_CHECKSUM_SHA1;
-			break;
-		case HASH_FUNC_SHA256:
-			*type = G_CHECKSUM_SHA256;
-			break;
+		case HASH_FUNC_MD5:    *type = G_CHECKSUM_MD5;    break;
+		case HASH_FUNC_SHA1:   *type = G_CHECKSUM_SHA1;   break;
+		case HASH_FUNC_SHA256: *type = G_CHECKSUM_SHA256; break;
+#if GLIB_CHECK_VERSION(2,35,3)
+		case HASH_FUNC_SHA512: *type = G_CHECKSUM_SHA512; break;
+#endif
+
 		default:
 			return false;
 	}
@@ -59,17 +58,15 @@ static bool gtkhash_hash_lib_glib_set_type(const enum hash_func_e id,
 
 bool gtkhash_hash_lib_glib_is_supported(const enum hash_func_e id)
 {
-	struct hash_lib_glib_s data;
+	GChecksumType type;
 
-	if (!gtkhash_hash_lib_glib_set_type(id, &data.type))
+	if (!gtkhash_hash_lib_glib_set_type(id, &type))
 		return false;
 
-	if (G_UNLIKELY(!(data.checksum = g_checksum_new(data.type)))) {
-		g_warning("g_checksum_new failed (%d)", id);
+	if (G_UNLIKELY(g_checksum_type_get_length(type) < 0)) {
+		g_warning("g_checksum_type_get_length() failed (%d)", id);
 		return false;
 	}
-
-	g_checksum_free(data.checksum);
 
 	return true;
 }
@@ -99,16 +96,14 @@ void gtkhash_hash_lib_glib_stop(struct hash_func_s *func)
 
 uint8_t *gtkhash_hash_lib_glib_finish(struct hash_func_s *func, size_t *size)
 {
-	gssize len = g_checksum_type_get_length(LIB_DATA->type);
+	gsize len = g_checksum_type_get_length(LIB_DATA->type);
 	g_assert(len > 0);
-
-	*size = len;
-	uint8_t *digest = g_malloc0(*size);
-	g_checksum_get_digest(LIB_DATA->checksum, digest, size);
-	g_assert(*size == (size_t)len);
+	uint8_t *digest = g_malloc(len);
+	g_checksum_get_digest(LIB_DATA->checksum, digest, &len);
 
 	g_checksum_free(LIB_DATA->checksum);
 	g_free(LIB_DATA);
 
+	*size = len;
 	return digest;
 }

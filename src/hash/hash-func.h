@@ -1,5 +1,5 @@
 /*
- *   Copyright (C) 2007-2013 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2016 Tristan Heaven <tristan@tristanheaven.net>
  *
  *   This file is part of GtkHash.
  *
@@ -14,7 +14,7 @@
  *   GNU General Public License for more details.
  *
  *   You should have received a copy of the GNU General Public License
- *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
+ *   along with GtkHash. If not, see <https://gnu.org/licenses/gpl-2.0.txt>.
  */
 
 #ifndef GTKHASH_HASH_HASH_FUNC_H
@@ -28,8 +28,11 @@
 
 #define HASH_FUNCS_N (HASH_FUNC_ADLER32 + 1)
 #define HASH_FUNC_IS_VALID(X) (((X) >= 0) && ((X) < HASH_FUNCS_N))
-#define HASH_FUNC_IS_DEFAULT(X) \
-	((X) == HASH_FUNC_MD5 || (X) == HASH_FUNC_SHA1 || (X) == HASH_FUNC_SHA256)
+#define HASH_FUNC_IS_DEFAULT(X) ( \
+	(X) == HASH_FUNC_MD5 || \
+	(X) == HASH_FUNC_SHA1 || \
+	(X) == HASH_FUNC_SHA256 || \
+	(X) == HASH_FUNC_CRC32)
 
 // All supported hash functions
 // Note: Default ordering is defined here
@@ -52,12 +55,14 @@ enum hash_func_e {
 	HASH_FUNC_SHA3_256,
 	HASH_FUNC_SHA3_384,
 	HASH_FUNC_SHA3_512,
+	HASH_FUNC_BLAKE2B,
+	HASH_FUNC_BLAKE2S,
+	HASH_FUNC_BLAKE2BP,
+	HASH_FUNC_BLAKE2SP,
 	HASH_FUNC_RIPEMD128,
 	HASH_FUNC_RIPEMD160,
 	HASH_FUNC_RIPEMD256,
 	HASH_FUNC_RIPEMD320,
-	HASH_FUNC_TIGER128,
-	HASH_FUNC_TIGER160,
 	HASH_FUNC_TIGER192,
 	HASH_FUNC_WHIRLPOOL,
 	HASH_FUNC_HAVAL128_3,
@@ -79,18 +84,21 @@ struct hash_func_s {
 	void *lib_data;
 	struct hash_func_s *hmac_data;
 	enum hash_func_e id;
-	bool supported, enabled;
-	uint8_t block_size, digest_size;
+	uint8_t digest_size;
+	uint8_t block_size;
+	bool supported:1;
+	bool hmac_supported:1;
+	bool enabled:1;
 };
 
 enum hash_func_e gtkhash_hash_func_get_id_from_name(const char *name);
 void gtkhash_hash_func_set_digest(struct hash_func_s *func, uint8_t *digest,
 	size_t size);
-const char *gtkhash_hash_func_get_digest(struct hash_func_s *func,
-	const enum digest_format_e format);
+char *gtkhash_hash_func_get_digest(struct hash_func_s *func,
+	enum digest_format_e format);
 void gtkhash_hash_func_clear_digest(struct hash_func_s *func);
 void gtkhash_hash_func_init(struct hash_func_s *func,
-	const enum hash_func_e id);
+	enum hash_func_e id);
 void gtkhash_hash_func_init_all(struct hash_func_s *funcs);
 void gtkhash_hash_func_deinit(struct hash_func_s *func);
 void gtkhash_hash_func_deinit_all(struct hash_func_s *funcs);

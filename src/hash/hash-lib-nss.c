@@ -1,5 +1,5 @@
 /*
- *   Copyright (C) 2007-2013 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2016 Tristan Heaven <tristan@tristanheaven.net>
  *
  *   This file is part of GtkHash.
  *
@@ -14,7 +14,7 @@
  *   GNU General Public License for more details.
  *
  *   You should have received a copy of the GNU General Public License
- *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
+ *   along with GtkHash. If not, see <https://gnu.org/licenses/gpl-2.0.txt>.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -28,9 +28,10 @@
 #include <nss.h>
 #include <pk11pub.h>
 
-#include "hash-lib-nss.h"
 #include "hash-lib.h"
 #include "hash-func.h"
+
+HASH_LIB_DECL(nss)
 
 #define LIB_DATA ((struct hash_lib_nss_s *)func->lib_data)
 
@@ -44,24 +45,14 @@ static bool gtkhash_hash_lib_nss_set_alg(const enum hash_func_e id,
 	SECOidTag *alg)
 {
 	switch (id) {
-		case HASH_FUNC_MD2:
-			*alg = SEC_OID_MD2;
-			break;
-		case HASH_FUNC_MD5:
-			*alg = SEC_OID_MD5;
-			break;
-		case HASH_FUNC_SHA1:
-			*alg = SEC_OID_SHA1;
-			break;
-		case HASH_FUNC_SHA256:
-			*alg = SEC_OID_SHA256;
-			break;
-		case HASH_FUNC_SHA384:
-			*alg = SEC_OID_SHA384;
-			break;
-		case HASH_FUNC_SHA512:
-			*alg = SEC_OID_SHA512;
-			break;
+		case HASH_FUNC_MD2:    *alg = SEC_OID_MD2;    break;
+		case HASH_FUNC_MD5:    *alg = SEC_OID_MD5;    break;
+		case HASH_FUNC_SHA1:   *alg = SEC_OID_SHA1;   break;
+		case HASH_FUNC_SHA224: *alg = SEC_OID_SHA224; break;
+		case HASH_FUNC_SHA256: *alg = SEC_OID_SHA256; break;
+		case HASH_FUNC_SHA384: *alg = SEC_OID_SHA384; break;
+		case HASH_FUNC_SHA512: *alg = SEC_OID_SHA512; break;
+
 		default:
 			return false;
 	}
@@ -134,20 +125,18 @@ void gtkhash_hash_lib_nss_stop(struct hash_func_s *func)
 
 uint8_t *gtkhash_hash_lib_nss_finish(struct hash_func_s *func, size_t *size)
 {
-	uint8_t buf[64 + 1];
 	unsigned int len = 0;
+	uint8_t *digest = g_malloc(func->digest_size);
 
-	SECStatus s = PK11_DigestFinal(LIB_DATA->pk11, buf, &len, sizeof(buf));
+	SECStatus s = PK11_DigestFinal(LIB_DATA->pk11, digest, &len,
+		func->digest_size);
 	(void)s;
 	g_assert(s == SECSuccess);
-	g_assert(len < sizeof(buf));
 
 	PK11_DestroyContext(LIB_DATA->pk11, PR_TRUE);
 	NSS_ShutdownContext(LIB_DATA->nss);
 	g_free(LIB_DATA);
 
-	uint8_t *digest = g_memdup(buf, len);
 	*size = len;
-
 	return digest;
 }

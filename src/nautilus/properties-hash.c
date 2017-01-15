@@ -1,5 +1,5 @@
 /*
- *   Copyright (C) 2007-2013 Tristan Heaven <tristanheaven@gmail.com>
+ *   Copyright (C) 2007-2016 Tristan Heaven <tristan@tristanheaven.net>
  *
  *   This file is part of GtkHash.
  *
@@ -14,7 +14,7 @@
  *   GNU General Public License for more details.
  *
  *   You should have received a copy of the GNU General Public License
- *   along with GtkHash. If not, see <http://www.gnu.org/licenses/>.
+ *   along with GtkHash. If not, see <https://gnu.org/licenses/gpl-2.0.txt>.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -30,96 +30,62 @@
 #include "properties-list.h"
 #include "../hash/hash-string.h"
 #include "../hash/hash-file.h"
+#include "../hash/digest-format.h"
+#include "../util/util.h"
 
-void gtkhash_hash_string_finish_cb(G_GNUC_UNUSED const enum hash_func_e id,
+void gtkhash_hash_string_digest_cb(G_GNUC_UNUSED enum hash_func_e id,
 	G_GNUC_UNUSED const char *digest)
 {
 }
 
-void gtkhash_hash_file_report_cb(void *data, goffset file_size,
-	goffset total_read, GTimer *timer)
+void gtkhash_hash_string_finish_cb(void)
 {
-	gdk_threads_enter();
+}
 
+void gtkhash_hash_file_report_cb(void *data, const goffset file_size,
+	const goffset total_read, GTimer *timer)
+{
 	struct page_s *page = data;
 
 	gtk_progress_bar_set_fraction(page->progressbar,
 		(double)total_read /
 		(double)file_size);
 
-	double elapsed = g_timer_elapsed(timer, NULL);
+	const double elapsed = g_timer_elapsed(timer, NULL);
 	if (elapsed <= 1)
-		goto out;
+		return;
 
-	// Update progressbar text...
-	unsigned int s = elapsed / total_read * (file_size - total_read);
-#if ((GLIB_MAJOR_VERSION == 2) && (GLIB_MINOR_VERSION < 30))
-	char *total_read_str = g_format_size_for_display(total_read);
-	char *file_size_str = g_format_size_for_display(file_size);
-	char *speed_str = g_format_size_for_display(total_read / elapsed);
-#else
-	char *total_read_str = g_format_size(total_read);
-	char *file_size_str = g_format_size(file_size);
-	char *speed_str = g_format_size(total_read / elapsed);
-#endif
-	char *text;
-	if (s > 60) {
-		unsigned int m = s / 60;
-		if (m == 1)
-			text = g_strdup_printf(_("%s of %s - 1 minute left (%s/sec)"),
-				total_read_str, file_size_str, speed_str);
-		else
-			text = g_strdup_printf(_("%s of %s - %u minutes left (%s/sec)"),
-				total_read_str, file_size_str, m, speed_str);
-	} else {
-		if (s == 1)
-			text = g_strdup_printf(_("%s of %s - 1 second left (%s/sec)"),
-				total_read_str, file_size_str, speed_str);
-		else
-			text = g_strdup_printf(_("%s of %s - %u seconds left (%s/sec)"),
-				total_read_str, file_size_str, s, speed_str);
-	}
+	char *text = gtkhash_format_progress(file_size, total_read, elapsed);
 	gtk_progress_bar_set_text(page->progressbar, text);
 	g_free(text);
-	g_free(speed_str);
-	g_free(file_size_str);
-	g_free(total_read_str);
+}
 
-out:
-	gdk_threads_leave();
+void gtkhash_hash_file_digest_cb(const enum hash_func_e id,
+	const char *digest, void *data)
+{
+	gtkhash_properties_list_set_digest(data, id, digest);
 }
 
 void gtkhash_hash_file_finish_cb(void *data)
 {
-	gdk_threads_enter();
-
-	struct page_s *page = data;
-
-	gtkhash_properties_list_update_digests(page);
-	gtkhash_properties_idle(page);
-
-	gdk_threads_leave();
+	gtkhash_properties_idle(data);
 }
 
 void gtkhash_hash_file_stop_cb(void *data)
 {
-	gdk_threads_enter();
-
-	struct page_s *page = data;
-	gtkhash_properties_idle(page);
-
-	gdk_threads_leave();
+	gtkhash_properties_idle((struct page_s *)data);
 }
 
-void gtkhash_properties_hash_start(struct page_s *page, const uint8_t *hmac_key,
-	const size_t key_size)
+void gtkhash_properties_hash_start(struct page_s *page,
+	const uint8_t *hmac_key, const size_t key_size)
 {
-	gtkhash_hash_file(&page->hash_file, page->uri, hmac_key, key_size);
+	gtkhash_hash_file(page->hfile, page->uri, DIGEST_FORMAT_HEX_LOWER,
+		hmac_key, key_size, page);
 }
 
 void gtkhash_properties_hash_stop(struct page_s *page)
 {
-	gtkhash_hash_file_cancel(&page->hash_file);
+	gtkhash_hash_file_cancel(page->hfile);
 }
 
 int gtkhash_properties_hash_funcs_supported(struct page_s *page)
@@ -137,11 +103,14 @@ int gtkhash_properties_hash_funcs_supported(struct page_s *page)
 void gtkhash_properties_hash_init(struct page_s *page)
 {
 	gtkhash_hash_func_init_all(page->funcs);
-	gtkhash_hash_file_init(&page->hash_file, page->funcs, page);
+
+	page->hfile = gtkhash_hash_file_new(page->funcs);
 }
 
 void gtkhash_properties_hash_deinit(struct page_s *page)
 {
-	gtkhash_hash_file_deinit(&page->hash_file);
+	gtkhash_hash_file_free(page->hfile);
+	page->hfile = NULL;
+
 	gtkhash_hash_func_deinit_all(page->funcs);
 }
