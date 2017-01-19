@@ -9,6 +9,8 @@ gtkhash (1.0-1) UNRELEASED; urgency=medium
   * debian/rules: 
     - set HOME for tests to a writeable directory. 
     - add resolution to xvfb-run to make tests work fine.
+  * Install files: adapt to new upstream names.
+  * Add upstream desktop file.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Sun, 15 Jan 2017 16:39:27 +0100
 

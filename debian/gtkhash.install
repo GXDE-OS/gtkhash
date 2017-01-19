@@ -1,5 +1,6 @@
-/usr/share/glib-2.0/schemas/app.gtkhash.gschema.xml
-/usr/share/gtkhash/gtkhash.xml.gz
+/usr/share/glib-2.0/schemas/org.gtkhash.gschema.xml
+/usr/share/appdata/gtkhash.appdata.xml
 /usr/bin/gtkhash
-debian/gtkhash.desktop usr/share/applications
+/usr/share/applications/gtkhash.desktop
+/usr/share/icons/hicolor/*
 debian/gtkhash.xpm usr/share/pixmaps

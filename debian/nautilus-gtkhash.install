@@ -1,1 +1,2 @@
-/usr/lib/*/nautilus/extensions-3.0/libgtkhash-properties.so
+/usr/lib/*/nautilus/extensions-3.0/libgtkhash-properties-nautilus.so
+/usr/share/appdata/nautilus-gtkhash.metainfo.xml
