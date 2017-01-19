@@ -10,7 +10,7 @@ export HOME = $(CURDIR)/debian/build
 	dh $@ --with autoreconf
 
 override_dh_auto_configure:
-	dh_auto_configure -- --with-gtk=3.0 --enable-mhash --enable-nautilus --enable-thunar --enable-nemo
+	dh_auto_configure -- --with-gtk=3.0 --enable-nettle --enable-gcrypt --enable-nautilus --enable-thunar --enable-nemo
 
 override_dh_installchangelogs:
 	dh_installchangelogs NEWS
