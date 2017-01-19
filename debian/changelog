@@ -4,11 +4,9 @@ gtkhash (1.0-1) UNRELEASED; urgency=medium
   * Update patches:
     - 10-avoid-silent-rules.patch: updated.
     - 20-remove-timestamp.patch: removed.
-  * debian/control: add xvfb and xauth to Build-Depends, 
-    needed by gtkhash tests.
-  * debian/rules: 
-    - set HOME for tests to a writeable directory. 
-    - add resolution to xvfb-run to make tests work fine.
+  * Add xvfb and xauth to Build-Depends, needed by gtkhash tests.
+  * Set HOME for tests to a writeable directory. 
+  * Add resolution to xvfb-run to make tests work fine.
   * Install files: adapt to new upstream names.
   * Add upstream desktop file.
   * Use libgcrypt and nettle instead of mhash.
