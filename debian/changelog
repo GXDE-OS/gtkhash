@@ -10,6 +10,7 @@ gtkhash (1.0-1) UNRELEASED; urgency=medium
   * Install files: adapt to new upstream names.
   * Add upstream desktop file.
   * Use libgcrypt and nettle instead of mhash.
+  * Remove gtkhash-common binary package.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Sun, 15 Jan 2017 16:39:27 +0100
 

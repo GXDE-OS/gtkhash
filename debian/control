@@ -21,36 +21,21 @@ Vcs-Browser: https://anonscm.debian.org/cgit/collab-maint/gtkhash.git
 
 Package: gtkhash
 Architecture: any
-Depends: gtkhash-common (= ${source:Version}),
- ${shlibs:Depends},
- ${misc:Depends}
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Replaces: gtkhash-common (<< 1.0-1)
+Breaks: gtkhash-common (<< 1.0-1)
 Description: GTK+ utility for computing checksums and more
  GtkHash is a small GTK+ utility which allows users to compute
  message digests or checksums using the mhash library.
  Currently supported hash functions include MD5, MD6, SHA1, 
  SHA256, SHA512, RIPEMD, TIGER and WHIRLPOOL.
 
-Package: gtkhash-common
-Architecture: all
-Depends: ${misc:Depends}
-Replaces: gtkhash (<< 0.6.0)
-Breaks: gtkhash (<< 0.6.0)
-Description: common files for gtkhash extensions
- This package has the common files you need to install gtkhash
- extensions. GtkHash has two extensions: an extension for nautilus 
- and an extension for Thunar. They allow users to compute
- message digests or checksums using the mhash library.
- Currently supported hash functions include MD5, MD6, SHA1, 
- SHA256, SHA512, RIPEMD, TIGER and WHIRLPOOL.
-
 Package: nautilus-gtkhash
 Architecture: any
-Depends: gtkhash,
- gtkhash-common (= ${source:Version}), 
+Depends: gtkhash (= ${source:Version}), 
  ${shlibs:Depends},
  ${misc:Depends}
-Replaces: gtkhash (<< 0.6.0)
-Breaks: gtkhash (<< 0.6.0)
 Description: nautilus extension for computing checksums and more using gtkhash
  The GtkHash extension for nautilus which allows users to compute
  message digests or checksums using the mhash library.
@@ -59,8 +44,7 @@ Description: nautilus extension for computing checksums and more using gtkhash
 
 Package: thunar-gtkhash
 Architecture: any
-Depends: gtkhash,
- gtkhash-common (= ${source:Version}), 
+Depends: gtkhash (= ${source:Version}), 
  ${shlibs:Depends},
  ${misc:Depends}
 Description: thunar extension for computing checksums and more using gtkhash
@@ -71,8 +55,7 @@ Description: thunar extension for computing checksums and more using gtkhash
 
 Package: nemo-gtkhash
 Architecture: any
-Depends: gtkhash,
- gtkhash-common (= ${source:Version}),
+Depends: gtkhash (= ${source:Version}),
  ${shlibs:Depends},
  ${misc:Depends}
 Description: nemo extension for computing checksums and more using gtkhash
