@@ -34,7 +34,7 @@ Description: GTK+ utility for computing checksums and more
 
 Package: nautilus-gtkhash
 Architecture: any
-Depends: gtkhash (= ${source:Version}), 
+Depends: gtkhash (= ${binary:Version}),
  ${shlibs:Depends},
  ${misc:Depends}
 Description: nautilus extension for computing checksums and more using gtkhash
@@ -45,7 +45,7 @@ Description: nautilus extension for computing checksums and more using gtkhash
 
 Package: thunar-gtkhash
 Architecture: any
-Depends: gtkhash (= ${source:Version}), 
+Depends: gtkhash (= ${binary:Version}),
  ${shlibs:Depends},
  ${misc:Depends}
 Description: thunar extension for computing checksums and more using gtkhash
@@ -56,7 +56,7 @@ Description: thunar extension for computing checksums and more using gtkhash
 
 Package: nemo-gtkhash
 Architecture: any
-Depends: gtkhash (= ${source:Version}),
+Depends: gtkhash (= ${binary:Version}),
  ${shlibs:Depends},
  ${misc:Depends}
 Description: nemo extension for computing checksums and more using gtkhash
@@ -67,7 +67,7 @@ Description: nemo extension for computing checksums and more using gtkhash
 
 Package: caja-gtkhash
 Architecture: any
-Depends: gtkhash (= ${source:Version}),
+Depends: gtkhash (= ${binary:Version}),
  ${shlibs:Depends},
  ${misc:Depends}
 Description: caja extension for computing checksums and more using gtkhash
