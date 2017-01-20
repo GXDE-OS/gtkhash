@@ -34,7 +34,7 @@ override_dh_autoreconf:
 
 override_dh_auto_test:
 	mkdir -p $(HOME)
-	dh_auto_test -- LOG_COMPILER="xvfb-run -s '-screen 0 800x600x24'"
+	dh_auto_test
 
 # Replace the upstream M4 files.
 override_dh_clean:

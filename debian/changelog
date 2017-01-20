@@ -5,8 +5,9 @@ gtkhash (1.0-1) UNRELEASED; urgency=medium
     - 10-avoid-silent-rules.patch: updated.
     - 20-remove-timestamp.patch: removed.
   * Add xvfb and xauth to Build-Depends, needed by gtkhash tests.
-  * Set HOME for tests to a writeable directory. 
-  * Add resolution to xvfb-run to make tests work fine.
+  * Set HOME for tests to a writeable directory.
+  * 20-fix-xvfb.patch: add resolution to xvfb-run to make tests work fine,
+    patch applied upstream.
   * Install files: adapt to new upstream names.
   * Add upstream desktop file.
   * Use libgcrypt and nettle instead of mhash.

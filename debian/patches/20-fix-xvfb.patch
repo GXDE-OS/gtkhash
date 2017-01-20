@@ -1,0 +1,16 @@
+Description: Use a more realistic screen resolution for xvfb-run tests.
+Applied upstream (commit 015f4a971eb34c5cc0e7c9c852954b129635bae1)
+Author: Tristan Heaven <tristan@tristanheaven.net>
+Last-Update: 2017-01-19
+
+--- a/src/Makefile.am
++++ b/src/Makefile.am
+@@ -48,7 +48,7 @@
+ 
+ TESTS = gtkhash-test
+ 
+-LOG_COMPILER = xvfb-run
++LOG_COMPILER = xvfb-run -s "-screen 0 800x600x24"
+ 
+ CLEANFILES = resources.c resources.h
+ 
