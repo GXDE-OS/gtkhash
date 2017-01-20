@@ -11,6 +11,8 @@ gtkhash (1.0-1) UNRELEASED; urgency=medium
   * Add upstream desktop file.
   * Use libgcrypt and nettle instead of mhash.
   * Remove gtkhash-common binary package.
+  * Add caja extension, a new binary package with name caja-gtkhash is
+    provided.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Sun, 15 Jan 2017 16:39:27 +0100
 

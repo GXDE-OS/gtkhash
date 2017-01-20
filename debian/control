@@ -10,6 +10,7 @@ Build-Depends: debhelper (>= 9),
  libnautilus-extension-dev (>= 3.0),
  libthunarx-2-dev,
  libnemo-extension-dev,
+ libcaja-extension-dev,
  libgconf2-dev(>= 2.32.0),
  intltool (>= 0.40.6),
  xvfb,
@@ -60,6 +61,17 @@ Depends: gtkhash (= ${source:Version}),
  ${misc:Depends}
 Description: nemo extension for computing checksums and more using gtkhash
  The GtkHash extension for nemo which allows users to compute
+ message digests or checksums using the mhash library.
+ Currently supported hash functions include MD5, MD6, SHA1,
+ SHA256, SHA512, RIPEMD, TIGER and WHIRLPOOL.
+
+Package: caja-gtkhash
+Architecture: any
+Depends: gtkhash (= ${source:Version}),
+ ${shlibs:Depends},
+ ${misc:Depends}
+Description: caja extension for computing checksums and more using gtkhash
+ The GtkHash extension for caja which allows users to compute
  message digests or checksums using the mhash library.
  Currently supported hash functions include MD5, MD6, SHA1,
  SHA256, SHA512, RIPEMD, TIGER and WHIRLPOOL.
