@@ -1,2 +1,3 @@
 10-avoid-silent-rules.patch
 20-fix-xvfb.patch
+30-fix-random-test-failure.patch
