@@ -304,6 +304,7 @@ AUTOCONF = @AUTOCONF@
 AUTOHEADER = @AUTOHEADER@
 AUTOMAKE = @AUTOMAKE@
 AWK = @AWK@
+BLAKE2_LIBS = @BLAKE2_LIBS@
 CAJA_CFLAGS = @CAJA_CFLAGS@
 CAJA_EXTENSION_DIR = @CAJA_EXTENSION_DIR@
 CAJA_LIBS = @CAJA_LIBS@
@@ -358,6 +359,8 @@ INTLTOOL__v_MERGE_ = @INTLTOOL__v_MERGE_@
 INTLTOOL__v_MERGE_0 = @INTLTOOL__v_MERGE_0@
 LD = @LD@
 LDFLAGS = @LDFLAGS@
+LIBCRYPTO_CFLAGS = @LIBCRYPTO_CFLAGS@
+LIBCRYPTO_LIBS = @LIBCRYPTO_LIBS@
 LIBGCRYPT_CFLAGS = @LIBGCRYPT_CFLAGS@
 LIBGCRYPT_CONFIG = @LIBGCRYPT_CONFIG@
 LIBGCRYPT_LIBS = @LIBGCRYPT_LIBS@
@@ -387,11 +390,8 @@ NETTLE_CFLAGS = @NETTLE_CFLAGS@
 NETTLE_LIBS = @NETTLE_LIBS@
 NM = @NM@
 NMEDIT = @NMEDIT@
-NSS_CFLAGS = @NSS_CFLAGS@
-NSS_LIBS = @NSS_LIBS@
 OBJDUMP = @OBJDUMP@
 OBJEXT = @OBJEXT@
-OPENMP_CFLAGS = @OPENMP_CFLAGS@
 OTOOL = @OTOOL@
 OTOOL64 = @OTOOL64@
 PACKAGE = @PACKAGE@
@@ -406,7 +406,6 @@ PKG_CONFIG = @PKG_CONFIG@
 PKG_CONFIG_LIBDIR = @PKG_CONFIG_LIBDIR@
 PKG_CONFIG_PATH = @PKG_CONFIG_PATH@
 POFILES = @POFILES@
-POLARSSL_LIBS = @POLARSSL_LIBS@
 POSUB = @POSUB@
 PO_IN_DATADIR_FALSE = @PO_IN_DATADIR_FALSE@
 PO_IN_DATADIR_TRUE = @PO_IN_DATADIR_TRUE@
@@ -489,12 +488,12 @@ common_libadd = \
 	../hash/hash.la \
 	../util/util.la
 
-BUILT_SOURCES = properties-resources.c properties-resources.h
-CLEANFILES = properties-resources.c properties-resources.h
+BUILT_SOURCES = properties-resources.c
+CLEANFILES = properties-resources.c
 @ENABLE_CAJA_TRUE@cajadir = $(CAJA_EXTENSION_DIR)
 @ENABLE_CAJA_TRUE@caja_LTLIBRARIES = libgtkhash-properties-caja.la
 @ENABLE_CAJA_TRUE@nodist_libgtkhash_properties_caja_la_SOURCES = \
-@ENABLE_CAJA_TRUE@	properties-resources.c properties-resources.h
+@ENABLE_CAJA_TRUE@	properties-resources.c
 
 @ENABLE_CAJA_TRUE@libgtkhash_properties_caja_la_SOURCES = \
 @ENABLE_CAJA_TRUE@	properties.c properties.h \
@@ -519,7 +518,7 @@ CLEANFILES = properties-resources.c properties-resources.h
 @ENABLE_NAUTILUS_TRUE@nautilusdir = $(NAUTILUS_EXTENSION_DIR)
 @ENABLE_NAUTILUS_TRUE@nautilus_LTLIBRARIES = libgtkhash-properties-nautilus.la
 @ENABLE_NAUTILUS_TRUE@nodist_libgtkhash_properties_nautilus_la_SOURCES = \
-@ENABLE_NAUTILUS_TRUE@	properties-resources.c properties-resources.h
+@ENABLE_NAUTILUS_TRUE@	properties-resources.c
 
 @ENABLE_NAUTILUS_TRUE@libgtkhash_properties_nautilus_la_SOURCES = \
 @ENABLE_NAUTILUS_TRUE@	properties.c properties.h \
@@ -544,7 +543,7 @@ CLEANFILES = properties-resources.c properties-resources.h
 @ENABLE_NEMO_TRUE@nemodir = $(NEMO_EXTENSION_DIR)
 @ENABLE_NEMO_TRUE@nemo_LTLIBRARIES = libgtkhash-properties-nemo.la
 @ENABLE_NEMO_TRUE@nodist_libgtkhash_properties_nemo_la_SOURCES = \
-@ENABLE_NEMO_TRUE@	properties-resources.c properties-resources.h
+@ENABLE_NEMO_TRUE@	properties-resources.c
 
 @ENABLE_NEMO_TRUE@libgtkhash_properties_nemo_la_SOURCES = \
 @ENABLE_NEMO_TRUE@	properties.c properties.h \
@@ -569,7 +568,7 @@ CLEANFILES = properties-resources.c properties-resources.h
 @ENABLE_THUNAR_TRUE@thunardir = $(THUNAR_EXTENSION_DIR)
 @ENABLE_THUNAR_TRUE@thunar_LTLIBRARIES = libgtkhash-properties-thunar.la
 @ENABLE_THUNAR_TRUE@nodist_libgtkhash_properties_thunar_la_SOURCES = \
-@ENABLE_THUNAR_TRUE@	properties-resources.c properties-resources.h
+@ENABLE_THUNAR_TRUE@	properties-resources.c
 
 @ENABLE_THUNAR_TRUE@libgtkhash_properties_thunar_la_SOURCES = \
 @ENABLE_THUNAR_TRUE@	properties.c properties.h \
@@ -1196,14 +1195,13 @@ uninstall-am: uninstall-cajaLTLIBRARIES uninstall-nautilusLTLIBRARIES \
 .PRECIOUS: Makefile
 
 
-properties-resources.c properties-resources.h: \
+properties-resources.c: \
 	../../data/nautilus/gtkhash-properties.gresource.xml \
 	../../data/nautilus/gtkhash-properties.xml
 	$(AM_V_GEN) $(GLIB_COMPILE_RESOURCES) \
 		--c-name gtkhash_properties_resources \
 		--internal \
-		--manual-register \
-		--generate \
+		--generate-source \
 		--sourcedir="$(srcdir)"/../../data/nautilus/ \
 		--target=$@ \
 		$<

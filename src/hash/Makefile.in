@@ -88,13 +88,8 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
-@ENABLE_BLAKE2_TRUE@am__append_1 = $(OPENMP_CFLAGS)
-@ENABLE_BLAKE2_TRUE@am__append_2 = \
-@ENABLE_BLAKE2_TRUE@	hash-lib-blake2.c \
-@ENABLE_BLAKE2_TRUE@	blake2/blake2b-ref.c blake2/blake2bp-ref.c \
-@ENABLE_BLAKE2_TRUE@	blake2/blake2s-ref.c blake2/blake2sp-ref.c \
-@ENABLE_BLAKE2_TRUE@	blake2/blake2.h blake2/blake2-impl.h
-
+@ENABLE_BLAKE2_TRUE@am__append_1 = hash-lib-blake2.c
+@ENABLE_BLAKE2_TRUE@am__append_2 = $(BLAKE2_LIBS)
 @ENABLE_GCRYPT_TRUE@am__append_3 = hash-lib-gcrypt.c
 @ENABLE_GCRYPT_TRUE@am__append_4 = $(LIBGCRYPT_CFLAGS)
 @ENABLE_GCRYPT_TRUE@am__append_5 = $(LIBGCRYPT_LIBS)
@@ -111,14 +106,9 @@ host_triplet = @host@
 @ENABLE_NETTLE_TRUE@am__append_16 = hash-lib-nettle.c
 @ENABLE_NETTLE_TRUE@am__append_17 = $(NETTLE_CFLAGS)
 @ENABLE_NETTLE_TRUE@am__append_18 = $(NETTLE_LIBS)
-@ENABLE_NSS_TRUE@am__append_19 = hash-lib-nss.c
-@ENABLE_NSS_TRUE@am__append_20 = $(NSS_CFLAGS)
-@ENABLE_NSS_TRUE@am__append_21 = $(NSS_LIBS)
-@ENABLE_POLARSSL_TRUE@am__append_22 = hash-lib-polarssl.c
-@ENABLE_POLARSSL_TRUE@am__append_23 = $(POLARSSL_LIBS)
-@ENABLE_ZLIB_TRUE@am__append_24 = hash-lib-zlib.c
-@ENABLE_ZLIB_TRUE@am__append_25 = $(ZLIB_CFLAGS)
-@ENABLE_ZLIB_TRUE@am__append_26 = $(ZLIB_LIBS)
+@ENABLE_ZLIB_TRUE@am__append_19 = hash-lib-zlib.c
+@ENABLE_ZLIB_TRUE@am__append_20 = $(ZLIB_CFLAGS)
+@ENABLE_ZLIB_TRUE@am__append_21 = $(ZLIB_LIBS)
 subdir = src/hash
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/glib-gettext.m4 \
@@ -137,53 +127,43 @@ CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
 LTLIBRARIES = $(noinst_LTLIBRARIES)
 am__DEPENDENCIES_1 =
-@ENABLE_GCRYPT_TRUE@am__DEPENDENCIES_2 = $(am__DEPENDENCIES_1)
-@ENABLE_MBEDTLS_TRUE@am__DEPENDENCIES_3 = $(am__DEPENDENCIES_1)
-@ENABLE_MHASH_TRUE@am__DEPENDENCIES_4 = $(am__DEPENDENCIES_1)
-@ENABLE_NETTLE_TRUE@am__DEPENDENCIES_5 = $(am__DEPENDENCIES_1)
-@ENABLE_NSS_TRUE@am__DEPENDENCIES_6 = $(am__DEPENDENCIES_1)
-@ENABLE_POLARSSL_TRUE@am__DEPENDENCIES_7 = $(am__DEPENDENCIES_1)
+@ENABLE_BLAKE2_TRUE@am__DEPENDENCIES_2 = $(am__DEPENDENCIES_1)
+@ENABLE_GCRYPT_TRUE@am__DEPENDENCIES_3 = $(am__DEPENDENCIES_1)
+@ENABLE_LIBCRYPTO_TRUE@am__DEPENDENCIES_4 = $(am__DEPENDENCIES_1)
+@ENABLE_MBEDTLS_TRUE@am__DEPENDENCIES_5 = $(am__DEPENDENCIES_1)
+@ENABLE_MHASH_TRUE@am__DEPENDENCIES_6 = $(am__DEPENDENCIES_1)
+@ENABLE_NETTLE_TRUE@am__DEPENDENCIES_7 = $(am__DEPENDENCIES_1)
 @ENABLE_ZLIB_TRUE@am__DEPENDENCIES_8 = $(am__DEPENDENCIES_1)
 hash_la_DEPENDENCIES = $(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
-	$(am__DEPENDENCIES_2) $(am__DEPENDENCIES_1) \
-	$(am__DEPENDENCIES_3) $(am__DEPENDENCIES_4) \
-	$(am__DEPENDENCIES_5) $(am__DEPENDENCIES_6) \
-	$(am__DEPENDENCIES_7) $(am__DEPENDENCIES_8)
+	$(am__DEPENDENCIES_2) $(am__DEPENDENCIES_3) \
+	$(am__DEPENDENCIES_4) $(am__DEPENDENCIES_5) \
+	$(am__DEPENDENCIES_6) $(am__DEPENDENCIES_7) \
+	$(am__DEPENDENCIES_8)
 am__hash_la_SOURCES_DIST = digest.c digest.h digest-format.h \
 	hash-file.c hash-file.h hash-func.c hash-func.h hash-lib.c \
 	hash-lib.h hash-string.c hash-string.h hmac.c hmac.h \
-	hash-lib-blake2.c blake2/blake2b-ref.c blake2/blake2bp-ref.c \
-	blake2/blake2s-ref.c blake2/blake2sp-ref.c blake2/blake2.h \
-	blake2/blake2-impl.h hash-lib-gcrypt.c hash-lib-glib.c \
+	hash-lib-blake2.c hash-lib-gcrypt.c hash-lib-glib.c \
 	hash-lib-crypto.c hash-lib-linux.c hash-lib-mbedtls.c \
 	hash-lib-md6.c md6/md6.c md6/md6.h hash-lib-mhash.c \
-	mutils/mhash_config.h hash-lib-nettle.c hash-lib-nss.c \
-	hash-lib-polarssl.c hash-lib-zlib.c
-am__dirstamp = $(am__leading_dot)dirstamp
-@ENABLE_BLAKE2_TRUE@am__objects_1 = hash_la-hash-lib-blake2.lo \
-@ENABLE_BLAKE2_TRUE@	blake2/hash_la-blake2b-ref.lo \
-@ENABLE_BLAKE2_TRUE@	blake2/hash_la-blake2bp-ref.lo \
-@ENABLE_BLAKE2_TRUE@	blake2/hash_la-blake2s-ref.lo \
-@ENABLE_BLAKE2_TRUE@	blake2/hash_la-blake2sp-ref.lo
+	mutils/mhash_config.h hash-lib-nettle.c hash-lib-zlib.c
+@ENABLE_BLAKE2_TRUE@am__objects_1 = hash_la-hash-lib-blake2.lo
 @ENABLE_GCRYPT_TRUE@am__objects_2 = hash_la-hash-lib-gcrypt.lo
 @ENABLE_GLIB_CHECKSUMS_TRUE@am__objects_3 = hash_la-hash-lib-glib.lo
 @ENABLE_LIBCRYPTO_TRUE@am__objects_4 = hash_la-hash-lib-crypto.lo
 @ENABLE_LINUX_CRYPTO_TRUE@am__objects_5 = hash_la-hash-lib-linux.lo
 @ENABLE_MBEDTLS_TRUE@am__objects_6 = hash_la-hash-lib-mbedtls.lo
+am__dirstamp = $(am__leading_dot)dirstamp
 @ENABLE_MD6_TRUE@am__objects_7 = hash_la-hash-lib-md6.lo \
 @ENABLE_MD6_TRUE@	md6/hash_la-md6.lo
 @ENABLE_MHASH_TRUE@am__objects_8 = hash_la-hash-lib-mhash.lo
 @ENABLE_NETTLE_TRUE@am__objects_9 = hash_la-hash-lib-nettle.lo
-@ENABLE_NSS_TRUE@am__objects_10 = hash_la-hash-lib-nss.lo
-@ENABLE_POLARSSL_TRUE@am__objects_11 = hash_la-hash-lib-polarssl.lo
-@ENABLE_ZLIB_TRUE@am__objects_12 = hash_la-hash-lib-zlib.lo
+@ENABLE_ZLIB_TRUE@am__objects_10 = hash_la-hash-lib-zlib.lo
 am_hash_la_OBJECTS = hash_la-digest.lo hash_la-hash-file.lo \
 	hash_la-hash-func.lo hash_la-hash-lib.lo \
 	hash_la-hash-string.lo hash_la-hmac.lo $(am__objects_1) \
 	$(am__objects_2) $(am__objects_3) $(am__objects_4) \
 	$(am__objects_5) $(am__objects_6) $(am__objects_7) \
-	$(am__objects_8) $(am__objects_9) $(am__objects_10) \
-	$(am__objects_11) $(am__objects_12)
+	$(am__objects_8) $(am__objects_9) $(am__objects_10)
 hash_la_OBJECTS = $(am_hash_la_OBJECTS)
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
@@ -264,6 +244,7 @@ AUTOCONF = @AUTOCONF@
 AUTOHEADER = @AUTOHEADER@
 AUTOMAKE = @AUTOMAKE@
 AWK = @AWK@
+BLAKE2_LIBS = @BLAKE2_LIBS@
 CAJA_CFLAGS = @CAJA_CFLAGS@
 CAJA_EXTENSION_DIR = @CAJA_EXTENSION_DIR@
 CAJA_LIBS = @CAJA_LIBS@
@@ -318,6 +299,8 @@ INTLTOOL__v_MERGE_ = @INTLTOOL__v_MERGE_@
 INTLTOOL__v_MERGE_0 = @INTLTOOL__v_MERGE_0@
 LD = @LD@
 LDFLAGS = @LDFLAGS@
+LIBCRYPTO_CFLAGS = @LIBCRYPTO_CFLAGS@
+LIBCRYPTO_LIBS = @LIBCRYPTO_LIBS@
 LIBGCRYPT_CFLAGS = @LIBGCRYPT_CFLAGS@
 LIBGCRYPT_CONFIG = @LIBGCRYPT_CONFIG@
 LIBGCRYPT_LIBS = @LIBGCRYPT_LIBS@
@@ -347,11 +330,8 @@ NETTLE_CFLAGS = @NETTLE_CFLAGS@
 NETTLE_LIBS = @NETTLE_LIBS@
 NM = @NM@
 NMEDIT = @NMEDIT@
-NSS_CFLAGS = @NSS_CFLAGS@
-NSS_LIBS = @NSS_LIBS@
 OBJDUMP = @OBJDUMP@
 OBJEXT = @OBJEXT@
-OPENMP_CFLAGS = @OPENMP_CFLAGS@
 OTOOL = @OTOOL@
 OTOOL64 = @OTOOL64@
 PACKAGE = @PACKAGE@
@@ -366,7 +346,6 @@ PKG_CONFIG = @PKG_CONFIG@
 PKG_CONFIG_LIBDIR = @PKG_CONFIG_LIBDIR@
 PKG_CONFIG_PATH = @PKG_CONFIG_PATH@
 POFILES = @POFILES@
-POLARSSL_LIBS = @POLARSSL_LIBS@
 POSUB = @POSUB@
 PO_IN_DATADIR_FALSE = @PO_IN_DATADIR_FALSE@
 PO_IN_DATADIR_TRUE = @PO_IN_DATADIR_TRUE@
@@ -442,20 +421,18 @@ top_srcdir = @top_srcdir@
 noinst_LTLIBRARIES = hash.la
 hash_la_SOURCES = digest.c digest.h digest-format.h hash-file.c \
 	hash-file.h hash-func.c hash-func.h hash-lib.c hash-lib.h \
-	hash-string.c hash-string.h hmac.c hmac.h $(am__append_2) \
+	hash-string.c hash-string.h hmac.c hmac.h $(am__append_1) \
 	$(am__append_3) $(am__append_6) $(am__append_7) \
 	$(am__append_10) $(am__append_11) $(am__append_13) \
-	$(am__append_14) $(am__append_16) $(am__append_19) \
-	$(am__append_22) $(am__append_24)
+	$(am__append_14) $(am__append_16) $(am__append_19)
 hash_la_CPPFLAGS = -DIN_HASH_LIB $(GLIB_CFLAGS) $(GIO_CFLAGS) \
 	$(am__append_4) $(am__append_8) $(am__append_17) \
-	$(am__append_20) $(am__append_25)
-hash_la_CFLAGS = $(GTKHASH_CFLAGS) $(am__append_1)
+	$(am__append_20)
+hash_la_CFLAGS = $(GTKHASH_CFLAGS)
 hash_la_LDFLAGS = -avoid-version -module
-hash_la_LIBADD = $(GLIB_LIBS) $(GIO_LIBS) $(am__append_5) \
-	$(am__append_9) $(am__append_12) $(am__append_15) \
-	$(am__append_18) $(am__append_21) $(am__append_23) \
-	$(am__append_26)
+hash_la_LIBADD = $(GLIB_LIBS) $(GIO_LIBS) $(am__append_2) \
+	$(am__append_5) $(am__append_9) $(am__append_12) \
+	$(am__append_15) $(am__append_18) $(am__append_21)
 EXTRA_DIST = md6/md6_compress.c md6/md6_mode.c
 all: all-am
 
@@ -501,20 +478,6 @@ clean-noinstLTLIBRARIES:
 	  echo rm -f $${locs}; \
 	  rm -f $${locs}; \
 	}
-blake2/$(am__dirstamp):
-	@$(MKDIR_P) blake2
-	@: > blake2/$(am__dirstamp)
-blake2/$(DEPDIR)/$(am__dirstamp):
-	@$(MKDIR_P) blake2/$(DEPDIR)
-	@: > blake2/$(DEPDIR)/$(am__dirstamp)
-blake2/hash_la-blake2b-ref.lo: blake2/$(am__dirstamp) \
-	blake2/$(DEPDIR)/$(am__dirstamp)
-blake2/hash_la-blake2bp-ref.lo: blake2/$(am__dirstamp) \
-	blake2/$(DEPDIR)/$(am__dirstamp)
-blake2/hash_la-blake2s-ref.lo: blake2/$(am__dirstamp) \
-	blake2/$(DEPDIR)/$(am__dirstamp)
-blake2/hash_la-blake2sp-ref.lo: blake2/$(am__dirstamp) \
-	blake2/$(DEPDIR)/$(am__dirstamp)
 md6/$(am__dirstamp):
 	@$(MKDIR_P) md6
 	@: > md6/$(am__dirstamp)
@@ -528,8 +491,6 @@ hash.la: $(hash_la_OBJECTS) $(hash_la_DEPENDENCIES) $(EXTRA_hash_la_DEPENDENCIES
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
-	-rm -f blake2/*.$(OBJEXT)
-	-rm -f blake2/*.lo
 	-rm -f md6/*.$(OBJEXT)
 	-rm -f md6/*.lo
 
@@ -548,16 +509,10 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hash_la-hash-lib-md6.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hash_la-hash-lib-mhash.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hash_la-hash-lib-nettle.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hash_la-hash-lib-nss.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hash_la-hash-lib-polarssl.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hash_la-hash-lib-zlib.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hash_la-hash-lib.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hash_la-hash-string.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/hash_la-hmac.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@blake2/$(DEPDIR)/hash_la-blake2b-ref.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@blake2/$(DEPDIR)/hash_la-blake2bp-ref.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@blake2/$(DEPDIR)/hash_la-blake2s-ref.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@blake2/$(DEPDIR)/hash_la-blake2sp-ref.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@md6/$(DEPDIR)/hash_la-md6.Plo@am__quote@
 
 .c.o:
@@ -633,34 +588,6 @@ hash_la-hash-lib-blake2.lo: hash-lib-blake2.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -c -o hash_la-hash-lib-blake2.lo `test -f 'hash-lib-blake2.c' || echo '$(srcdir)/'`hash-lib-blake2.c
 
-blake2/hash_la-blake2b-ref.lo: blake2/blake2b-ref.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -MT blake2/hash_la-blake2b-ref.lo -MD -MP -MF blake2/$(DEPDIR)/hash_la-blake2b-ref.Tpo -c -o blake2/hash_la-blake2b-ref.lo `test -f 'blake2/blake2b-ref.c' || echo '$(srcdir)/'`blake2/blake2b-ref.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) blake2/$(DEPDIR)/hash_la-blake2b-ref.Tpo blake2/$(DEPDIR)/hash_la-blake2b-ref.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='blake2/blake2b-ref.c' object='blake2/hash_la-blake2b-ref.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -c -o blake2/hash_la-blake2b-ref.lo `test -f 'blake2/blake2b-ref.c' || echo '$(srcdir)/'`blake2/blake2b-ref.c
-
-blake2/hash_la-blake2bp-ref.lo: blake2/blake2bp-ref.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -MT blake2/hash_la-blake2bp-ref.lo -MD -MP -MF blake2/$(DEPDIR)/hash_la-blake2bp-ref.Tpo -c -o blake2/hash_la-blake2bp-ref.lo `test -f 'blake2/blake2bp-ref.c' || echo '$(srcdir)/'`blake2/blake2bp-ref.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) blake2/$(DEPDIR)/hash_la-blake2bp-ref.Tpo blake2/$(DEPDIR)/hash_la-blake2bp-ref.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='blake2/blake2bp-ref.c' object='blake2/hash_la-blake2bp-ref.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -c -o blake2/hash_la-blake2bp-ref.lo `test -f 'blake2/blake2bp-ref.c' || echo '$(srcdir)/'`blake2/blake2bp-ref.c
-
-blake2/hash_la-blake2s-ref.lo: blake2/blake2s-ref.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -MT blake2/hash_la-blake2s-ref.lo -MD -MP -MF blake2/$(DEPDIR)/hash_la-blake2s-ref.Tpo -c -o blake2/hash_la-blake2s-ref.lo `test -f 'blake2/blake2s-ref.c' || echo '$(srcdir)/'`blake2/blake2s-ref.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) blake2/$(DEPDIR)/hash_la-blake2s-ref.Tpo blake2/$(DEPDIR)/hash_la-blake2s-ref.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='blake2/blake2s-ref.c' object='blake2/hash_la-blake2s-ref.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -c -o blake2/hash_la-blake2s-ref.lo `test -f 'blake2/blake2s-ref.c' || echo '$(srcdir)/'`blake2/blake2s-ref.c
-
-blake2/hash_la-blake2sp-ref.lo: blake2/blake2sp-ref.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -MT blake2/hash_la-blake2sp-ref.lo -MD -MP -MF blake2/$(DEPDIR)/hash_la-blake2sp-ref.Tpo -c -o blake2/hash_la-blake2sp-ref.lo `test -f 'blake2/blake2sp-ref.c' || echo '$(srcdir)/'`blake2/blake2sp-ref.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) blake2/$(DEPDIR)/hash_la-blake2sp-ref.Tpo blake2/$(DEPDIR)/hash_la-blake2sp-ref.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='blake2/blake2sp-ref.c' object='blake2/hash_la-blake2sp-ref.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -c -o blake2/hash_la-blake2sp-ref.lo `test -f 'blake2/blake2sp-ref.c' || echo '$(srcdir)/'`blake2/blake2sp-ref.c
-
 hash_la-hash-lib-gcrypt.lo: hash-lib-gcrypt.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -MT hash_la-hash-lib-gcrypt.lo -MD -MP -MF $(DEPDIR)/hash_la-hash-lib-gcrypt.Tpo -c -o hash_la-hash-lib-gcrypt.lo `test -f 'hash-lib-gcrypt.c' || echo '$(srcdir)/'`hash-lib-gcrypt.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/hash_la-hash-lib-gcrypt.Tpo $(DEPDIR)/hash_la-hash-lib-gcrypt.Plo
@@ -724,20 +651,6 @@ hash_la-hash-lib-nettle.lo: hash-lib-nettle.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -c -o hash_la-hash-lib-nettle.lo `test -f 'hash-lib-nettle.c' || echo '$(srcdir)/'`hash-lib-nettle.c
 
-hash_la-hash-lib-nss.lo: hash-lib-nss.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -MT hash_la-hash-lib-nss.lo -MD -MP -MF $(DEPDIR)/hash_la-hash-lib-nss.Tpo -c -o hash_la-hash-lib-nss.lo `test -f 'hash-lib-nss.c' || echo '$(srcdir)/'`hash-lib-nss.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/hash_la-hash-lib-nss.Tpo $(DEPDIR)/hash_la-hash-lib-nss.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='hash-lib-nss.c' object='hash_la-hash-lib-nss.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -c -o hash_la-hash-lib-nss.lo `test -f 'hash-lib-nss.c' || echo '$(srcdir)/'`hash-lib-nss.c
-
-hash_la-hash-lib-polarssl.lo: hash-lib-polarssl.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -MT hash_la-hash-lib-polarssl.lo -MD -MP -MF $(DEPDIR)/hash_la-hash-lib-polarssl.Tpo -c -o hash_la-hash-lib-polarssl.lo `test -f 'hash-lib-polarssl.c' || echo '$(srcdir)/'`hash-lib-polarssl.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/hash_la-hash-lib-polarssl.Tpo $(DEPDIR)/hash_la-hash-lib-polarssl.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='hash-lib-polarssl.c' object='hash_la-hash-lib-polarssl.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -c -o hash_la-hash-lib-polarssl.lo `test -f 'hash-lib-polarssl.c' || echo '$(srcdir)/'`hash-lib-polarssl.c
-
 hash_la-hash-lib-zlib.lo: hash-lib-zlib.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(hash_la_CPPFLAGS) $(CPPFLAGS) $(hash_la_CFLAGS) $(CFLAGS) -MT hash_la-hash-lib-zlib.lo -MD -MP -MF $(DEPDIR)/hash_la-hash-lib-zlib.Tpo -c -o hash_la-hash-lib-zlib.lo `test -f 'hash-lib-zlib.c' || echo '$(srcdir)/'`hash-lib-zlib.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/hash_la-hash-lib-zlib.Tpo $(DEPDIR)/hash_la-hash-lib-zlib.Plo
@@ -750,7 +663,6 @@ mostlyclean-libtool:
 
 clean-libtool:
 	-rm -rf .libs _libs
-	-rm -rf blake2/.libs blake2/_libs
 	-rm -rf md6/.libs md6/_libs
 
 ID: $(am__tagged_files)
@@ -865,8 +777,6 @@ clean-generic:
 distclean-generic:
 	-test -z "$(CONFIG_CLEAN_FILES)" || rm -f $(CONFIG_CLEAN_FILES)
 	-test . = "$(srcdir)" || test -z "$(CONFIG_CLEAN_VPATH_FILES)" || rm -f $(CONFIG_CLEAN_VPATH_FILES)
-	-rm -f blake2/$(DEPDIR)/$(am__dirstamp)
-	-rm -f blake2/$(am__dirstamp)
 	-rm -f md6/$(DEPDIR)/$(am__dirstamp)
 	-rm -f md6/$(am__dirstamp)
 
@@ -879,7 +789,7 @@ clean-am: clean-generic clean-libtool clean-noinstLTLIBRARIES \
 	mostlyclean-am
 
 distclean: distclean-am
-	-rm -rf ./$(DEPDIR) blake2/$(DEPDIR) md6/$(DEPDIR)
+	-rm -rf ./$(DEPDIR) md6/$(DEPDIR)
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
 	distclean-tags
@@ -925,7 +835,7 @@ install-ps-am:
 installcheck-am:
 
 maintainer-clean: maintainer-clean-am
-	-rm -rf ./$(DEPDIR) blake2/$(DEPDIR) md6/$(DEPDIR)
+	-rm -rf ./$(DEPDIR) md6/$(DEPDIR)
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
 

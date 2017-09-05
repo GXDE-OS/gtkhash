@@ -1,5 +1,5 @@
 AC_PREREQ([2.61])
-AC_INIT([GtkHash], [1.0])
+AC_INIT([GtkHash], [1.1])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR([src/main.c])
 AC_CONFIG_AUX_DIR([build-aux])
@@ -99,6 +99,24 @@ else
 fi
 # }}}
 
+# blake2 option {{{
+AC_MSG_CHECKING([whether to use libb2])
+AC_ARG_ENABLE([blake2],
+	[AS_HELP_STRING([--enable-blake2], [use libb2])],
+	[enable_blake2="${enableval}"], [enable_blake2="no"])
+AC_MSG_RESULT([${enable_blake2}])
+AM_CONDITIONAL([ENABLE_BLAKE2], [test "${enable_blake2}" = "yes"])
+AC_DEFINE([ENABLE_BLAKE2], [0], [Use libb2])
+
+if test "${enable_blake2}" = "yes" ; then
+	AC_CHECK_HEADER([blake2.h], [:], [AC_MSG_ERROR([blake2 header not found])])
+	AC_CHECK_LIB([b2], [blake2sp_init], [:], [AC_MSG_ERROR([blake2 library not found])])
+	BLAKE2_LIBS="-lb2"
+	AC_SUBST([BLAKE2_LIBS])
+	AC_DEFINE([ENABLE_BLAKE2], [1])
+fi
+# }}}
+
 # gcrypt option {{{
 AC_MSG_CHECKING([whether to use Libgcrypt])
 AC_ARG_ENABLE([gcrypt],
@@ -128,20 +146,6 @@ if test "${enable_glib_checksums}" = "yes" ; then
 fi
 # }}}
 
-# internal blake2 option {{{
-AC_MSG_CHECKING([whether to use the internal BLAKE2 library])
-AC_ARG_ENABLE([internal-blake2],
-	[AS_HELP_STRING([--disable-internal-blake2], [do not use the internal BLAKE2 library])],
-	[enable_internal_blake2="${enableval}"], [enable_internal_blake2="yes"])
-AC_MSG_RESULT([${enable_internal_blake2}])
-AM_CONDITIONAL([ENABLE_BLAKE2], [test "${enable_internal_blake2}" = "yes"])
-AC_DEFINE([ENABLE_BLAKE2], [0], [Use BLAKE2])
-AC_OPENMP
-
-if test "${enable_internal_blake2}" = "yes" ; then
-	AC_DEFINE([ENABLE_BLAKE2], [1])
-fi
-# }}}
 
 # internal md6 option {{{
 AC_MSG_CHECKING([whether to use the internal MD6 library])
@@ -158,24 +162,20 @@ fi
 # }}}
 
 # libcrypto (openssl) option {{{
-#
-# Disabled until a thread-safe API is released with openssl-1.1
-enable_libcrypto=no
-#
-#AC_MSG_CHECKING([whether to use libcrypto])
-#AC_ARG_ENABLE([libcrypto],
-#	[AS_HELP_STRING([--enable-libcrypto], [use libcrypto])],
-#	[enable_libcrypto="${enableval}"], [enable_libcrypto="no"])
-#AC_MSG_RESULT([${enable_libcrypto}])
+AC_MSG_CHECKING([whether to use OpenSSL libcrypto])
+AC_ARG_ENABLE([libcrypto],
+	[AS_HELP_STRING([--enable-libcrypto], [use libcrypto])],
+	[enable_libcrypto="${enableval}"], [enable_libcrypto="no"])
+AC_MSG_RESULT([${enable_libcrypto}])
 AM_CONDITIONAL([ENABLE_LIBCRYPTO], [test "${enable_libcrypto}" = "yes"])
 AC_DEFINE([ENABLE_LIBCRYPTO], [0], [Use libcrypto])
-#
-#if test "${enable_libcrypto}" = "yes" ; then
-#	PKG_CHECK_MODULES([LIBCRYPTO], [libcrypto])
-#	AC_SUBST([LIBCRYPTO_CFLAGS])
-#	AC_SUBST([LIBCRYPTO_LIBS])
-#	AC_DEFINE([ENABLE_LIBCRYPTO], [1])
-#fi
+
+if test "${enable_libcrypto}" = "yes" ; then
+	PKG_CHECK_MODULES([LIBCRYPTO], [libcrypto >= 1.1])
+	AC_SUBST([LIBCRYPTO_CFLAGS])
+	AC_SUBST([LIBCRYPTO_LIBS])
+	AC_DEFINE([ENABLE_LIBCRYPTO], [1])
+fi
 # }}}
 
 # linux crypto option {{{
@@ -243,41 +243,6 @@ if test "${enable_nettle}" = "yes" ; then
 	AC_SUBST([NETTLE_CFLAGS])
 	AC_SUBST([NETTLE_LIBS])
 	AC_DEFINE([ENABLE_NETTLE], [1])
-fi
-# }}}
-
-# nss option {{{
-AC_MSG_CHECKING([whether to use NSS])
-AC_ARG_ENABLE([nss],
-	[AS_HELP_STRING([--enable-nss], [use NSS])],
-	[enable_nss="${enableval}"], [enable_nss="no"])
-AC_MSG_RESULT([${enable_nss}])
-AM_CONDITIONAL([ENABLE_NSS], [test "${enable_nss}" = "yes"])
-AC_DEFINE([ENABLE_NSS], [0], [Use NSS])
-
-if test "${enable_nss}" = "yes" ; then
-	PKG_CHECK_MODULES([NSS], [nss])
-	AC_SUBST([NSS_CFLAGS])
-	AC_SUBST([NSS_LIBS])
-	AC_DEFINE([ENABLE_NSS], [1])
-fi
-# }}}
-
-# polarssl option {{{
-AC_MSG_CHECKING([whether to use PolarSSL])
-AC_ARG_ENABLE([polarssl],
-	[AS_HELP_STRING([--enable-polarssl], [use PolarSSL])],
-	[enable_polarssl="${enableval}"], [enable_polarssl="no"])
-AC_MSG_RESULT([${enable_polarssl}])
-AM_CONDITIONAL([ENABLE_POLARSSL], [test "${enable_polarssl}" = "yes"])
-AC_DEFINE([ENABLE_POLARSSL], [0], [Use PolarSSL])
-
-if test "${enable_polarssl}" = "yes" ; then
-	AC_CHECK_HEADER([polarssl/md.h], [:], [AC_MSG_ERROR([polarssl headers not found])])
-	AC_CHECK_LIB([polarssl], [md_update], [:], [AC_MSG_ERROR([polarssl library not found])])
-	POLARSSL_LIBS="-lpolarssl"
-	AC_SUBST([POLARSSL_LIBS])
-	AC_DEFINE([ENABLE_POLARSSL], [1])
 fi
 # }}}
 
@@ -430,6 +395,8 @@ echo "  gtkhash-nautilus: ${enable_nautilus}"
 echo "  gtkhash-nemo: ${enable_nemo}"
 echo "  gtkhash-thunar: ${enable_thunar}"
 
+blake2_funcs="
+	BLAKE2b BLAKE2s BLAKE2bp BLAKE2sp"
 gcrypt_funcs="
 	GOST
 	MD4
@@ -444,23 +411,25 @@ glib_checksums_funcs="
 	MD5
 	SHA1
 	SHA256 SHA512"
-internal_blake2_funcs="
-	BLAKE2b BLAKE2s BLAKE2bp BLAKE2sp"
 internal_md6_funcs="
 	MD6-224 MD6-256 MD6-384 MD6-512"
 libcrypto_funcs="
+	BLAKE2b BLAKE2s
+	MD2
 	MD4
 	MD5
 	MDC2
 	RIPEMD160
-	SHA0
-	SHA1"
+	SHA1
+	SHA224 SHA256 SHA384 SHA512
+	WHIRLPOOL"
 linux_crypto_funcs="
 	MD4
 	MD5
 	RIPEMD128 RIPEMD160 RIPEMD256 RIPEMD320
 	SHA1
 	SHA224 SHA256 SHA384 SHA512
+	SHA3-224 SHA3-256 SHA3-384 SHA3-512
 	TIGER192
 	WHIRLPOOL"
 mbedtls_funcs="
@@ -491,18 +460,6 @@ nettle_funcs="
 	SHA1
 	SHA224 SHA256 SHA384 SHA512
 	SHA3-224 SHA3-256 SHA3-384 SHA3-512"
-nss_funcs="
-	MD2
-	MD5
-	SHA1
-	SHA224 SHA256 SHA384 SHA512"
-polarssl_funcs="
-	MD2
-	MD4
-	MD5
-	RIPEMD160
-	SHA1
-	SHA224 SHA256 SHA384 SHA512"
 zlib_funcs="
 	ADLER32
 	CRC32"
@@ -524,7 +481,6 @@ for func in \
 	MD6-224 MD6-256 MD6-384 MD6-512 \
 	MDC2 \
 	RIPEMD128 RIPEMD160 RIPEMD256 RIPEMD320 \
-	SHA0 \
 	SHA1 \
 	SHA224 SHA256 SHA384 SHA512 \
 	SHA3-224 SHA3-256 SHA3-384 SHA3-512 \
@@ -537,19 +493,18 @@ do
 	# Matches preferred order from src/hash/hash-lib.c
 	for lib in \
 		zlib \
-		linux_crypto \
+		blake2 \
 		gcrypt \
 		libcrypto \
 		mbedtls \
-		polarssl \
 		nettle \
-		nss \
+		linux_crypto \
 		glib_checksums \
 		mhash \
-		internal_blake2 \
 		internal_md6
 	do
 		eval test \${enable_${lib}} = "yes" || continue
+
 		if eval echo \${${lib}_funcs} | tr ' ' '\n' \
 			| grep -q "^${func}$"
 		then
@@ -559,10 +514,9 @@ do
 			have_libs="yes"
 		fi
 	done
-	test -n "${enabled}" && echo || echo "<disabled>"
+	test -n "${enabled}" && echo || echo "_"
 done
 
-echo
 test -z "${have_libs}" && AC_MSG_ERROR([No hash libraries enabled])
 
 # Exit status

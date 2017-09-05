@@ -25,12 +25,8 @@ hash_la_LIBADD = \
 EXTRA_DIST = md6/md6_compress.c md6/md6_mode.c
 
 if ENABLE_BLAKE2
-hash_la_CFLAGS += $(OPENMP_CFLAGS)
-hash_la_SOURCES += \
-	hash-lib-blake2.c \
-	blake2/blake2b-ref.c blake2/blake2bp-ref.c \
-	blake2/blake2s-ref.c blake2/blake2sp-ref.c \
-	blake2/blake2.h blake2/blake2-impl.h
+hash_la_SOURCES += hash-lib-blake2.c
+hash_la_LIBADD += $(BLAKE2_LIBS)
 endif
 
 if ENABLE_GCRYPT
@@ -71,17 +67,6 @@ if ENABLE_NETTLE
 hash_la_SOURCES += hash-lib-nettle.c
 hash_la_CPPFLAGS += $(NETTLE_CFLAGS)
 hash_la_LIBADD += $(NETTLE_LIBS)
-endif
-
-if ENABLE_NSS
-hash_la_SOURCES += hash-lib-nss.c
-hash_la_CPPFLAGS += $(NSS_CFLAGS)
-hash_la_LIBADD += $(NSS_LIBS)
-endif
-
-if ENABLE_POLARSSL
-hash_la_SOURCES += hash-lib-polarssl.c
-hash_la_LIBADD += $(POLARSSL_LIBS)
 endif
 
 if ENABLE_ZLIB
