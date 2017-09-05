@@ -56,6 +56,10 @@ static const char *gtkhash_hash_lib_linux_get_name(const enum hash_func_e id)
 		case HASH_FUNC_SHA256:    return "sha256";
 		case HASH_FUNC_SHA384:    return "sha384";
 		case HASH_FUNC_SHA512:    return "sha512";
+		case HASH_FUNC_SHA3_224:  return "sha3-224";
+		case HASH_FUNC_SHA3_256:  return "sha3-256";
+		case HASH_FUNC_SHA3_384:  return "sha3-384";
+		case HASH_FUNC_SHA3_512:  return "sha3-512";
 		case HASH_FUNC_TIGER192:  return "tgr192";
 		case HASH_FUNC_WHIRLPOOL: return "wp512";
 
@@ -71,13 +75,23 @@ bool gtkhash_hash_lib_linux_is_supported(const enum hash_func_e id)
 	if (!(data.name = gtkhash_hash_lib_linux_get_name(id)))
 		return false;
 
-	if ((data.sockfd = socket(AF_ALG, SOCK_SEQPACKET, 0)) == -1) {
-		g_warning("kernel hash alg '%s' unavailable", data.name);
+	if ((data.sockfd = socket(AF_ALG, SOCK_SEQPACKET, 0)) == -1)
+		return false;
+
+	struct sockaddr_alg addr = {
+		.salg_family = AF_ALG,
+		.salg_type = "hash",
+	};
+
+	strcpy((char *)addr.salg_name, data.name);
+
+	if (bind(data.sockfd, (struct sockaddr *)&addr, sizeof(addr)) == -1) {
+		g_message("kernel AF_ALG '%s' unavailable", data.name);
+		close(data.sockfd);
 		return false;
 	}
 
 	close(data.sockfd);
-
 	return true;
 }
 
