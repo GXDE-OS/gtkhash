@@ -4,6 +4,7 @@ gtkhash (1.1-1) UNRELEASED; urgency=medium
   * Remove 20-fix-xvfb.patch and 30-fix-random-test-failure.patch: 
     applied upstream.
   * Bump to Standards-Version 4.1.0. No changes required.
+  * Move metainfo files from /usr/share/appdata to /usr/share/metainfo.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Tue, 05 Sep 2017 16:07:51 +0200
 
