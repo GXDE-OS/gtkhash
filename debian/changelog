@@ -1,4 +1,4 @@
-gtkhash (1.1-1) UNRELEASED; urgency=medium
+gtkhash (1.1-1) unstable; urgency=medium
 
   * New upstream release.
   * Remove 20-fix-xvfb.patch and 30-fix-random-test-failure.patch: 
@@ -7,7 +7,7 @@ gtkhash (1.1-1) UNRELEASED; urgency=medium
   * Move metainfo files from /usr/share/appdata to /usr/share/metainfo.
   * Remove leading / from *.install files
 
- -- Mònica Ramírez Arceda <monica@debian.org>  Tue, 05 Sep 2017 16:07:51 +0200
+ -- Mònica Ramírez Arceda <monica@debian.org>  Tue, 05 Sep 2017 17:38:27 +0200
 
 gtkhash (1.0-2) unstable; urgency=medium
 
