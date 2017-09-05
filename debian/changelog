@@ -1,6 +1,7 @@
 gtkhash (1.1-1) UNRELEASED; urgency=medium
 
   * New upstream release.
+  * Remove 20-fix-xvfb.patch: applied upstream.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Tue, 05 Sep 2017 16:07:51 +0200
 
