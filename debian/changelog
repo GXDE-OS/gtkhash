@@ -8,7 +8,7 @@ gtkhash (1.1.1-1) UNRELEASED; urgency=medium
 gtkhash (1.1-1) unstable; urgency=medium
 
   * New upstream release.
-  * Remove 20-fix-xvfb.patch and 30-fix-random-test-failure.patch: 
+  * Remove 20-fix-xvfb.patch and 30-fix-random-test-failure.patch:
     applied upstream.
   * Bump to Standards-Version 4.1.0. No changes required.
   * Move metainfo files from /usr/share/appdata to /usr/share/metainfo.
@@ -92,11 +92,11 @@ gtkhash (0.7.0-1) unstable; urgency=low
 gtkhash (0.6.0-4) unstable; urgency=low
 
   * debian/compat: update to 9.
-  * debian/control: 
+  * debian/control:
     - Update Maintainer field with Debian email.
-    - Update to debhelper 9. 
-    - Bump to Standards-Version 3.9.3. No changes required. 
-  * Remove fix-mhash-segmentation-fault.patch: #653072 is fixed, therefore 
+    - Update to debhelper 9.
+    - Bump to Standards-Version 3.9.3. No changes required.
+  * Remove fix-mhash-segmentation-fault.patch: #653072 is fixed, therefore
     this patch is not needed anymore.
   * debian/rules: enable security hardening build flags.
   * debian/copyright: update Format field.
@@ -113,9 +113,9 @@ gtkhash (0.6.0-3) unstable; urgency=low
 
 gtkhash (0.6.0-2) unstable; urgency=low
 
-  * Force nautilus-gtkhash to break with gtkhash (<< 0.6.0): 
+  * Force nautilus-gtkhash to break with gtkhash (<< 0.6.0):
     they have a file in common.
-  * Move translations to gtkhash-common package and force gtkhash 
+  * Move translations to gtkhash-common package and force gtkhash
     to depends on it.
 
  -- Mònica Ramírez Arceda <monica@probeta.net>  Sat, 21 Jan 2012 16:06:40 +0100
@@ -127,18 +127,18 @@ gtkhash (0.6.0-1) unstable; urgency=low
   * Remove ignore.pc.translations.patch: as add.gtk3.support.patch is removed,
     this patch is no longer needed.
   * Add fix-mhash-segmentation-fault.patch to avoid mhash bug #653072.
-  * debian/rules: 
+  * debian/rules:
     - Remove dh_auto_clean override: it is no longer needed.
     - Enable the mhash library.
     - Add --list-missing option to dh_install.
   * Split the package in four binary packages to separate nautilus and thunar
     extensions from the standalone program:
-    - debian/control: add libthunarx-2-dev dependency, add gtkhash-common, 
+    - debian/control: add libthunarx-2-dev dependency, add gtkhash-common,
       nautilus-gtkhash and thunar-gtkhash paragraphs.
     - debian/rules: enable nautilus and thunar extensions..
-    - debian/gtkhash.install, debian/nautilus-gtkhash.install, 
+    - debian/gtkhash.install, debian/nautilus-gtkhash.install,
       debian/thunar-gtkhash.install: where to install each file.
-  * debian/gtkhash.1: change reference to mhash manpage, it is in section 3 
+  * debian/gtkhash.1: change reference to mhash manpage, it is in section 3
     instead of section 1.
 
  -- Mònica Ramírez Arceda <monica@probeta.net>  Wed, 21 Dec 2011 11:28:33 +0100
@@ -154,10 +154,10 @@ gtkhash (0.3.0-5) experimental; urgency=low
 
   * Update to gtk-3 and nautilus-3 (Closes: #637329).
     - debian/contol: update dependencies.
-    - debian/rules: force to use GTK-3.   
+    - debian/rules: force to use GTK-3.
     - add.gtk3.support.patch: add needed changes to use GTK-3.
-  * ignore.pc.translations.patch: Add POTFILES.skip file to avoid 
-    POTFILE error for files in .pc directory. 
+  * ignore.pc.translations.patch: Add POTFILES.skip file to avoid
+    POTFILE error for files in .pc directory.
   * debian/rules: Make sure there will be no *.la files.
 
  -- Mònica Ramírez Arceda <monica@probeta.net>  Mon, 22 Aug 2011 16:16:59 +0200
