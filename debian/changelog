@@ -1,10 +1,10 @@
-gtkhash (1.1.1-1) UNRELEASED; urgency=medium
+gtkhash (1.1.1-1) unstable; urgency=medium
 
   * New upstram release. (Closes: #884460)
   * Add libb2-dev dependency to support BLAKE2 family of hash functions.
   * Bump to Standards-Version 4.1.2. No changes required.
 
- -- Mònica Ramírez Arceda <monica@debian.org>  Thu, 14 Dec 2017 09:06:53 +0100
+ -- Mònica Ramírez Arceda <monica@debian.org>  Fri, 22 Dec 2017 22:00:06 +0100
 
 gtkhash (1.1-1) unstable; urgency=medium
 
