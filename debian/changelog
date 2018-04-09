@@ -3,6 +3,7 @@ gtkhash (1.1.1-2) UNRELEASED; urgency=medium
   * Remove gconf dependency. (Closes: #894654)
   * Update compatibility level to 11.
   * Use HTTPS in copyright format URL.
+  * Bump to Standards-Version 4.1.4. No changes required.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Mon, 09 Apr 2018 09:41:25 +0200
 
