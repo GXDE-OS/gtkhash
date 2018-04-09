@@ -1,3 +1,9 @@
+gtkhash (1.1.1-2) UNRELEASED; urgency=medium
+
+  * Remove gconf dependency. (Closes: #894654)
+
+ -- Mònica Ramírez Arceda <monica@debian.org>  Mon, 09 Apr 2018 09:41:25 +0200
+
 gtkhash (1.1.1-1) unstable; urgency=medium
 
   * New upstram release. (Closes: #884460)
