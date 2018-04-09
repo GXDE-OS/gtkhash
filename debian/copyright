@@ -1,4 +1,4 @@
-Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: GtkHash
 Upstream-contact: Tristan Heaven <tristanheaven@gmail.com>
 Source: http://gtkhash.sourceforge.net 
