@@ -3,7 +3,6 @@ Section: utils
 Priority: optional
 Maintainer: Mònica Ramírez Arceda <monica@debian.org>
 Build-Depends: debhelper (>= 11),
- dh-autoreconf,
  libb2-dev,
  libgcrypt20-dev,
  nettle-dev,

@@ -1,6 +1,8 @@
 gtkhash (1.1.1-2) UNRELEASED; urgency=medium
 
   * Remove gconf dependency. (Closes: #894654)
+  * Remove dh-autoreconf dependency: debhelper enables the autoreconf sequence
+    by default.
   * Update compatibility level to 11.
   * Use HTTPS in copyright format URL.
   * Bump to Standards-Version 4.1.4. No changes required.
