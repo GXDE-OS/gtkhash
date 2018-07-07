@@ -1,3 +1,9 @@
+gtkhash (1.1.1-3) UNRELEASED; urgency=medium
+
+  * Fix Vcs-*.
+
+ -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 07 Jul 2018 19:31:30 +0200
+
 gtkhash (1.1.1-2) unstable; urgency=medium
 
   * Remove gconf dependency. (Closes: #894654)
