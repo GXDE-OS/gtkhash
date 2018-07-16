@@ -1,6 +1,7 @@
 gtkhash (1.1.1-3) UNRELEASED; urgency=medium
 
   * Fix Vcs-*.
+  * Fix AppStream errors and warnings.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 07 Jul 2018 19:31:30 +0200
 
