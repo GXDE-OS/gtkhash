@@ -1,0 +1,17 @@
+Description: Add image element to screenshot element.
+Author: Mònica Ramírez Arceda <monica@debian.org>
+Last-Update: 2018-07-16
+
+--- a/data/appdata/gtkhash.appdata.xml.in
++++ b/data/appdata/gtkhash.appdata.xml.in
+@@ -16,7 +16,9 @@
+     </_p>
+   </description>
+   <screenshots>
+-    <screenshot type="default">https://raw.githubusercontent.com/tristanheaven/gtkhash/master/screenshots/gtkhash-screenshot-light.png</screenshot>
++    <screenshot type="default">
++      <image>https://raw.githubusercontent.com/tristanheaven/gtkhash/master/screenshots/gtkhash-screenshot-light.png</image>
++    </screenshot>
+ <!--
+     <screenshot type="default">https://raw.githubusercontent.com/tristanheaven/gtkhash/master/screenshots/gtkhash-screenshot-dark.png</screenshot>
+ -->
