@@ -1,3 +1,4 @@
 10-avoid-silent-rules.patch
 20-fix-component-id.patch
 30-add-image-screenshot.patch
+40-fix-invalid-tags.patch
