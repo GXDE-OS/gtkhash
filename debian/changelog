@@ -3,6 +3,7 @@ gtkhash (1.1.1-3) UNRELEASED; urgency=medium
   * Fix Vcs-*.
   * Fix AppStream errors and warnings.
   * Update debian/watch: use GitHub instead of SourceForge.
+  * Bump to Standards-Version 4.1.5. No changes required.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 07 Jul 2018 19:31:30 +0200
 
