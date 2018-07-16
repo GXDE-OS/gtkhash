@@ -1,0 +1,54 @@
+Description: Fix component IDs. They must be a reverse domain-name.
+Author: Mònica Ramírez Arceda <monica@debian.org>
+Last-Update: 2018-07-16
+
+--- a/data/appdata/gtkhash.appdata.xml.in
++++ b/data/appdata/gtkhash.appdata.xml.in
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <component type="desktop">
+-  <id>gtkhash.desktop</id>
++  <id>com.github.tristanheaven.gtkhash</id>
+   <metadata_license>CC0-1.0</metadata_license>
+   <project_license>GPL-2.0+</project_license>
+   <name>GtkHash</name>
+--- a/data/appdata/caja-gtkhash.metainfo.xml.in
++++ b/data/appdata/caja-gtkhash.metainfo.xml.in
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <component type="addon">
+-  <id>caja-gtkhash</id>
++  <id>com.github.tristanheaven.caja_gtkhash</id>
+   <extends>caja.desktop</extends>
+   <metadata_license>CC0-1.0</metadata_license>
+   <project_license>GPL-2.0+</project_license>
+--- a/data/appdata/nautilus-gtkhash.metainfo.xml.in
++++ b/data/appdata/nautilus-gtkhash.metainfo.xml.in
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <component type="addon">
+-  <id>nautilus-gtkhash</id>
++  <id>com.github.tristanheaven.nautilus_gtkhash</id>
+   <extends>org.gnome.Nautilus.desktop</extends>
+   <metadata_license>CC0-1.0</metadata_license>
+   <project_license>GPL-2.0+</project_license>
+--- a/data/appdata/nemo-gtkhash.metainfo.xml.in
++++ b/data/appdata/nemo-gtkhash.metainfo.xml.in
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <component type="addon">
+-  <id>nemo-gtkhash</id>
++  <id>com.github.tristanheaven.nemo_gtkhash</id>
+   <extends>org.Nemo.desktop</extends>
+   <metadata_license>CC0-1.0</metadata_license>
+   <project_license>GPL-2.0+</project_license>
+--- a/data/appdata/thunar-gtkhash.metainfo.xml.in
++++ b/data/appdata/thunar-gtkhash.metainfo.xml.in
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <component type="addon">
+-  <id>thunar-gtkhash</id>
++  <id>com.github.tristanheaven.thunar_gtkhash</id>
+   <extends>Thunar.desktop</extends>
+   <metadata_license>CC0-1.0</metadata_license>
+   <project_license>GPL-2.0+</project_license>
