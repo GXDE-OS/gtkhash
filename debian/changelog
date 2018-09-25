@@ -1,3 +1,12 @@
+gtkhash (1.1.1-3.1) unstable; urgency=medium
+
+  * Non-maintainer upload.
+  * d/p/11-support-thunarx-3.patch: Add upstream commit to support thunarx-3.
+  * d/control: Adjust build-dep: libthunarx-2-dev → libthunarx-3-dev.
+  * d/thunar-gtkhash.install: Adapt to the thunarx-3 path.
+
+ -- Unit 193 <unit193@ubuntu.com>  Mon, 24 Sep 2018 19:12:36 -0400
+
 gtkhash (1.1.1-3) unstable; urgency=medium
 
   * Fix Vcs-*.
