@@ -60,6 +60,9 @@
 /* Define progress report interval (milliseconds) */
 #undef HASH_FILE_REPORT_INTERVAL
 
+/* required gcrypt version */
+#undef HASH_LIB_GCRYPT_MIN_VER
+
 /* Define to 1 if you have the `bind_textdomain_codeset' function. */
 #undef HAVE_BIND_TEXTDOMAIN_CODESET
 

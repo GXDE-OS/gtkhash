@@ -1,5 +1,5 @@
 AC_PREREQ([2.61])
-AC_INIT([GtkHash], [1.1.1])
+AC_INIT([GtkHash], [1.2])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR([src/main.c])
 AC_CONFIG_AUX_DIR([build-aux])
@@ -70,7 +70,7 @@ GLIB_GSETTINGS
 # check for gtk+ {{{
 AC_MSG_CHECKING([which GTK+ version to use])
 AC_ARG_WITH([gtk],
-	[AS_HELP_STRING([--with-gtk=2.0|3.0], [GTK+ version to use [3.0]])],
+	[AS_HELP_STRING([--with-gtk=2.0|3.0], [GTK+ version to use [default=3.0]])],
 	[with_gtk="${withval}"], [with_gtk="3.0"])
 AC_MSG_RESULT([${with_gtk}])
 
@@ -126,9 +126,26 @@ AC_MSG_RESULT([${enable_gcrypt}])
 AM_CONDITIONAL([ENABLE_GCRYPT], [test "${enable_gcrypt}" = "yes"])
 AC_DEFINE([ENABLE_GCRYPT], [0], [Use Libgcrypt])
 
+gcrypt_funcs=
+
+HASH_LIB_GCRYPT_MIN_VER="1.6.0"
+AC_DEFINE_UNQUOTED([HASH_LIB_GCRYPT_MIN_VER], ["${HASH_LIB_GCRYPT_MIN_VER}"], [required gcrypt version])
+
 if test "${enable_gcrypt}" = "yes" ; then
-	AM_PATH_LIBGCRYPT([1.7.0], [:], [AC_MSG_ERROR([Libgcrypt not found])])
+	AM_PATH_LIBGCRYPT(["${HASH_LIB_GCRYPT_MIN_VER}"], [:], [AC_MSG_ERROR([Libgcrypt not found])])
 	AC_DEFINE([ENABLE_GCRYPT], [1])
+
+	ac_save_CFLAGS="${CFLAGS}"
+	CFLAGS="${CFLAGS} ${LIBGCRYPT_CFLAGS} ${LIBGCRYPT_LIBS}"
+
+	AC_CHECK_DECL([GCRY_MD_BLAKE2B_512],
+		[gcrypt_funcs="${gcrypt_funcs} BLAKE2b BLAKE2s"], [:],
+		[#include <gcrypt.h>])
+	AC_CHECK_DECL([GCRY_MD_SHA3_512],
+		[gcrypt_funcs="${gcrypt_funcs} SHA3-224 SHA3-256 SHA3-384 SHA3-512"], [:],
+		[#include <gcrypt.h>])
+
+	CFLAGS="${ac_save_CFLAGS}"
 fi
 # }}}
 
@@ -333,6 +350,24 @@ if test "${enable_nemo}" = "yes" ; then
 fi
 # }}}
 
+# peony option {{{
+AC_MSG_CHECKING([whether to build the Peony extension])
+AC_ARG_ENABLE([peony],
+	[AS_HELP_STRING([--enable-peony], [build the Peony extension])],
+	[enable_peony="${enableval}"], [enable_peony="no"])
+AC_MSG_RESULT([${enable_peony}])
+AM_CONDITIONAL([ENABLE_PEONY], [test "${enable_peony}" = "yes"])
+
+if test "${enable_peony}" = "yes" ; then
+	# Check for peony
+	PKG_CHECK_MODULES([PEONY], [libpeony-extension])
+	AC_SUBST([PEONY_CFLAGS])
+	AC_SUBST([PEONY_LIBS])
+	PEONY_EXTENSION_DIR=`${PKG_CONFIG} --variable=extensiondir libpeony-extension`
+	AC_SUBST([PEONY_EXTENSION_DIR])
+fi
+# }}}
+
 # thunar option {{{
 AC_MSG_CHECKING([whether to build the Thunar extension])
 AC_ARG_ENABLE([thunar],
@@ -341,12 +376,18 @@ AC_ARG_ENABLE([thunar],
 AC_MSG_RESULT([${enable_thunar}])
 AM_CONDITIONAL([ENABLE_THUNAR], [test "${enable_thunar}" = "yes"])
 
+AC_MSG_CHECKING([which Thunarx version to use])
+AC_ARG_WITH([thunarx],
+	[AS_HELP_STRING([--with-thunarx=2|3], [Thunarx version to use [default=3]])],
+	[with_thunar="${withval}"], [with_thunarx="3"])
+AC_MSG_RESULT([${with_thunarx}])
+
 if test "${enable_thunar}" = "yes" ; then
 	# Check for thunar
-	PKG_CHECK_MODULES([THUNAR], [thunarx-2])
+	PKG_CHECK_MODULES([THUNAR], ["thunarx-${with_thunarx}"])
 	AC_SUBST([THUNAR_CFLAGS])
 	AC_SUBST([THUNAR_LIBS])
-	THUNAR_EXTENSION_DIR=`${PKG_CONFIG} --variable=extensionsdir thunarx-2`
+	THUNAR_EXTENSION_DIR=`${PKG_CONFIG} --variable=extensionsdir "thunarx-${with_thunarx}"`
 	AC_SUBST([THUNAR_EXTENSION_DIR])
 fi
 # }}}
@@ -355,6 +396,7 @@ AM_CONDITIONAL([ENABLE_NAUTILUS_DATA], [
 	test "${enable_caja}" = "yes" ||
 	test "${enable_nautilus}" = "yes" ||
 	test "${enable_nemo}" = "yes" ||
+	test "${enable_peony}" = "yes" ||
 	test "${enable_thunar}" = "yes"])
 
 # nls option {{{
@@ -378,8 +420,12 @@ AC_DEFINE([HASH_FILE_REPORT_INTERVAL], [166], [Define progress report interval (
 AC_CONFIG_FILES([Makefile])
 AC_CONFIG_FILES([data/Makefile])
 AC_CONFIG_FILES([data/appdata/Makefile])
+AC_CONFIG_FILES([data/caja/Makefile])
+AC_CONFIG_FILES([data/caja/libgtkhash-properties-caja.caja-extension.in])
 AC_CONFIG_FILES([data/icons/Makefile])
 AC_CONFIG_FILES([data/nautilus/Makefile])
+AC_CONFIG_FILES([data/peony/Makefile])
+AC_CONFIG_FILES([data/peony/libgtkhash-properties-peony.peony-extension.in])
 AC_CONFIG_FILES([po/Makefile.in])
 AC_CONFIG_FILES([src/Makefile])
 AC_CONFIG_FILES([src/hash/Makefile])
@@ -389,22 +435,22 @@ AC_OUTPUT
 
 echo
 echo "Interfaces:"
-echo "  gtkhash: ${enable_gtkhash} (gtk+-${with_gtk})"
-echo "  gtkhash-caja: ${enable_caja}"
-echo "  gtkhash-nautilus: ${enable_nautilus}"
-echo "  gtkhash-nemo: ${enable_nemo}"
-echo "  gtkhash-thunar: ${enable_thunar}"
+echo "  gtkhash:            ${enable_gtkhash} (gtk+-${with_gtk})"
+echo "  gtkhash-caja:       ${enable_caja}"
+echo "  gtkhash-nautilus:   ${enable_nautilus}"
+echo "  gtkhash-nemo:       ${enable_nemo}"
+echo "  gtkhash-peony:      ${enable_peony}"
+echo "  gtkhash-thunar:     ${enable_thunar} (thunarx-${with_thunarx})"
 
 blake2_funcs="
 	BLAKE2b BLAKE2s BLAKE2bp BLAKE2sp"
-gcrypt_funcs="
+gcrypt_funcs="${gcrypt_funcs}
 	GOST
 	MD4
 	MD5
 	RIPEMD160
 	SHA1
 	SHA224 SHA256 SHA384 SHA512
-	SHA3-224 SHA3-256 SHA3-384 SHA3-512
 	TIGER192
 	WHIRLPOOL"
 glib_checksums_funcs="
@@ -465,7 +511,7 @@ zlib_funcs="
 	CRC32"
 
 echo
-echo "Supported Hash Functions:"
+printf "%-20s%s\n" "Hash Function" "Preferred Implementation"
 
 have_libs=""
 
@@ -488,7 +534,7 @@ for func in \
 	TIGER192 \
 	WHIRLPOOL
 do
-	printf "  %-14s" "${func}"
+	printf "  %-20s" "${func}"
 	enabled=""
 	# Matches preferred order from src/hash/hash-lib.c
 	for lib in \
@@ -512,10 +558,19 @@ do
 			printf "${lib}"
 			enabled="yes"
 			have_libs="yes"
+
+			test "${lib}" = "linux_crypto" && printf "*"
 		fi
 	done
 	test -n "${enabled}" && echo || echo "_"
 done
+
+if test "${enable_linux_crypto}" = "yes" ; then
+	echo
+	echo "* linux_crypto support depends on kernel module availability - check /proc/crypto"
+fi
+
+echo
 
 test -z "${have_libs}" && AC_MSG_ERROR([No hash libraries enabled])
 

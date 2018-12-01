@@ -1,4 +1,4 @@
-[![Build Status](https://travis-ci.org/tristanheaven/gtkhash.svg?branch=master)](https://travis-ci.org/tristanheaven/gtkhash)
+[![Build Status](https://travis-ci.com/tristanheaven/gtkhash.svg?branch=master)](https://travis-ci.com/tristanheaven/gtkhash)
 [![Translation Status](https://hosted.weblate.org/widgets/gtkhash/-/svg-badge.svg)](https://hosted.weblate.org/projects/gtkhash/)
 
 GtkHash
@@ -46,6 +46,7 @@ File Manager Extensions
 * Caja (MATE)
 * Nautilus (GNOME)
 * Nemo (Cinnamon)
+* Peony (UKUI)
 * Thunar (Xfce)
 
 Licence
@@ -57,7 +58,9 @@ version.
 
 Translations
 ------------
-If you would like to help with translations, the easiest way is by using
+![Translation Details](https://hosted.weblate.org/widgets/gtkhash/-/multi-auto.svg)
+
+If you would like to contribute a translation, the easiest way is by using
 Weblate:
 
 https://hosted.weblate.org/projects/gtkhash/
