@@ -17,7 +17,7 @@ Last-Update: 2018-07-16
    <developer_name>Tristan Heaven</developer_name>
 --- a/data/appdata/gtkhash.appdata.xml.in
 +++ b/data/appdata/gtkhash.appdata.xml.in
-@@ -4,16 +4,16 @@
+@@ -5,16 +5,16 @@
    <metadata_license>CC0-1.0</metadata_license>
    <project_license>GPL-2.0+</project_license>
    <name>GtkHash</name>
@@ -27,13 +27,13 @@ Last-Update: 2018-07-16
 -    <_p>
 +    <p>
        GtkHash is an application for computing file checksums, or message
- 	  digests. It's designed to be an easy to use, graphical alternative to
+       digests. It's designed to be an easy to use, graphical alternative to
        command-line programs such as md5sum.
 -    </_p>
 -    <_p>
 +    </p>
 +    <p>
- 	  Supported hash functions include MD5, SHA1, SHA256, SHA512 and CRC32.
+       Supported hash functions include MD5, SHA1, SHA256, SHA512 and CRC32.
 -    </_p>
 +    </p>
    </description>
@@ -54,7 +54,7 @@ Last-Update: 2018-07-16
    <developer_name>Tristan Heaven</developer_name>
 --- a/data/appdata/nemo-gtkhash.metainfo.xml.in
 +++ b/data/appdata/nemo-gtkhash.metainfo.xml.in
-@@ -4,8 +4,8 @@
+@@ -5,8 +5,8 @@
    <extends>org.Nemo.desktop</extends>
    <metadata_license>CC0-1.0</metadata_license>
    <project_license>GPL-2.0+</project_license>
