@@ -1,7 +1,8 @@
 gtkhash (1.2-1) UNRELEASED; urgency=medium
 
   * New upstream release.
-  * Remove debian/patches/20-fix-component-id.patch: applied upstream.
+  * Remove 20-fix-component-id.patch, 30-add-image-screenshot.patch: 
+    applied upstream.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 01 Dec 2018 18:29:08 +0100
 
