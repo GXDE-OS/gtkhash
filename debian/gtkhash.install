@@ -1,7 +1,7 @@
 usr/bin/gtkhash
 usr/share/glib-2.0/schemas/org.gtkhash.gschema.xml
 usr/share/glib-2.0/schemas/org.gtkhash.plugin.gschema.xml
-usr/share/appdata/gtkhash.appdata.xml  usr/share/metainfo
+usr/share/metainfo/gtkhash.appdata.xml  usr/share/metainfo
 usr/share/applications/gtkhash.desktop
 usr/share/icons/hicolor/*
 usr/share/locale/*

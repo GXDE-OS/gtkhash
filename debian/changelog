@@ -3,6 +3,7 @@ gtkhash (1.2-1) UNRELEASED; urgency=medium
   * New upstream release.
   * Remove 20-fix-component-id.patch, 30-add-image-screenshot.patch,
     50-support-thunarx-3.patch: applied upstream.
+  * Install files: upstream metainfo folder now is named appdata.
 
  -- Mònica Ramírez Arceda <monica@debian.org>  Sat, 01 Dec 2018 18:29:08 +0100
 
