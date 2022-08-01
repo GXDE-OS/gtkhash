@@ -5,6 +5,7 @@ gtkhash (1.2-2) UNRELEASED; urgency=medium
   * debhelper-compat 13 (routine-update)
   * Reorder sequence of d/control fields by cme (routine-update)
   * Remove trailing whitespace in debian/copyright (routine-update)
+  * Rules-Requires-Root: no (routine-update)
 
  -- xiao sheng wen <atzlinux@sina.com>  Mon, 01 Aug 2022 10:47:28 -0000
 
