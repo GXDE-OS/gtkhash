@@ -12,7 +12,6 @@ Build-Depends: debhelper-compat (= 13),
                libnemo-extension-dev,
                libcaja-extension-dev,
                librsvg2-bin,
-               intltool,
                xvfb,
                xauth
 Standards-Version: 4.6.1
