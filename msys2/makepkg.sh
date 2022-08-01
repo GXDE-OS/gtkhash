@@ -4,26 +4,13 @@
 set -e
 
 cd "$(dirname "$0")"/..
-
-if [[ ! -f configure ]] ; then
-	./autogen.sh
-fi
-
-if [[ ! -f Makefile ]] ; then
-	./configure \
-		--disable-appstream \
-		--disable-blake2
-fi
-
-make -j$(nproc) dist-gzip
-cp -avf gtkhash-*.tar.gz msys2/mingw-w64-gtkhash/gtkhash.tar.gz
+git archive --prefix gtkhash/ -o msys2/mingw-w64-gtkhash/gtkhash.tar.gz HEAD
 
 cd msys2/mingw-w64-gtkhash
-PKGEXT='.pkg.tar.xz' makepkg-mingw \
+MINGW_ARCH="mingw64 mingw32" PKGEXT='.pkg.tar.xz' exec makepkg-mingw \
 	--noconfirm \
 	--noprogressbar \
 	--syncdeps \
 	--clean \
 	--cleanbuild \
-	--force \
-	--install
+	--force

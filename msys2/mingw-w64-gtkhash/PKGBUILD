@@ -11,10 +11,9 @@ depends=(
 	${MINGW_PACKAGE_PREFIX}-libgcrypt
 )
 makedepends=(
-	${MINGW_PACKAGE_PREFIX}-libtool
 	${MINGW_PACKAGE_PREFIX}-pkg-config
+	${MINGW_PACKAGE_PREFIX}-meson
 	git
-	intltool
 )
 options=( strip )
 license=( GPL )
@@ -28,29 +27,27 @@ pkgver() {
 }
 
 _getdir() {
-	echo "${srcdir}"/${_realname}-*
+	echo "${srcdir}/${_realname}"
 }
 
 build() {
 	cd "$(_getdir)"
-	./configure \
-		--host=${MINGW_CHOST} \
-		--build=${MINGW_CHOST} \
-		--prefix="${MINGW_PREFIX}" \
-		--disable-appstream \
-		--disable-blake2 \
-		--disable-dependency-tracking \
-		--disable-schemas-compile \
-		--disable-silent-rules
-	make
+	meson setup \
+		--prefix="/${MINGW_PREFIX}" \
+		--buildtype=minsize \
+		-Db_lto=true \
+		-Dappstream=false \
+		-Dblake2=false \
+		_build
+	meson compile -C _build
 }
 
 check() {
-	cd "$(_getdir)"
-	make VERBOSE=1 LOG_COMPILER= check
+	cd "$(_getdir)/_build"
+	meson test -v -t 2
 }
 
 package() {
-	cd "$(_getdir)"
-	make DESTDIR="${pkgdir}" install
+	cd "$(_getdir)/_build"
+	meson install --destdir "${pkgdir}"
 }
