@@ -1,14 +1,16 @@
 AC_PREREQ([2.61])
-AC_INIT([GtkHash], [1.2])
+AC_INIT([GtkHash], [1.4])
+AC_SUBST([RELEASE_DATE], [2020-07-11])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR([src/main.c])
 AC_CONFIG_AUX_DIR([build-aux])
 AC_CONFIG_MACRO_DIR([m4])
-AM_INIT_AUTOMAKE([1.11 check-news dist-xz foreign subdir-objects])
+AM_INIT_AUTOMAKE([1.11 check-news dist-xz foreign subdir-objects -Wall])
 AM_SILENT_RULES([yes])
 
 AC_PROG_CC_C99
 AM_PROG_CC_C_O
+AM_PROG_AR
 LT_INIT
 
 GTKHASH_CFLAGS=""
@@ -51,11 +53,11 @@ AC_SUBST([GTKHASH_CFLAGS])
 PKG_PROG_PKG_CONFIG
 
 # check for glib/gio {{{
-PKG_CHECK_MODULES([GLIB], [glib-2.0 >= 2.36])
+PKG_CHECK_MODULES([GLIB], [glib-2.0 >= 2.48])
 AC_SUBST([GLIB_CFLAGS])
 AC_SUBST([GLIB_LIBS])
 
-PKG_CHECK_MODULES([GIO], [gio-2.0 >= 2.36])
+PKG_CHECK_MODULES([GIO], [gio-2.0 >= 2.48])
 AC_SUBST([GIO_CFLAGS])
 AC_SUBST([GIO_LIBS])
 
@@ -67,19 +69,30 @@ AC_SUBST([GLIB_COMPILE_RESOURCES])
 GLIB_GSETTINGS
 # }}}
 
-# check for gtk+ {{{
-AC_MSG_CHECKING([which GTK+ version to use])
+# check for gtk {{{
+AC_MSG_CHECKING([which GTK version to use])
 AC_ARG_WITH([gtk],
-	[AS_HELP_STRING([--with-gtk=2.0|3.0], [GTK+ version to use [default=3.0]])],
+	[AS_HELP_STRING([--with-gtk=3.0], [GTK version to use [default=3.0]])],
 	[with_gtk="${withval}"], [with_gtk="3.0"])
 AC_MSG_RESULT([${with_gtk}])
 
-PKG_CHECK_MODULES([GTK], ["gtk+-${with_gtk}" >= 2.24])
+PKG_CHECK_MODULES([GTK], ["gtk+-${with_gtk}" >= 3.18])
 AC_SUBST([GTK_CFLAGS])
 AC_SUBST([GTK_LIBS])
+# }}}
 
-AM_CONDITIONAL([WITH_GTK2], [test "${with_gtk}" = "2.0"])
-AM_CONDITIONAL([WITH_GTK3], [test "${with_gtk}" = "3.0"])
+# native file chooser option {{{
+AC_MSG_CHECKING([whether to enable native file chooser dialogs])
+AC_ARG_ENABLE([native-file-chooser],
+	[AS_HELP_STRING([--disable-native-file-chooser], [disable native file chooser dialogs])],
+	[enable_native_file_chooser="${enableval}"], [enable_native_file_chooser="yes"])
+AC_MSG_RESULT([${enable_native_file_chooser}])
+
+if test "${enable_native_file_chooser}" = "yes" ; then
+	AC_DEFINE([ENABLE_NATIVE_FILE_CHOOSER], [1], [Native file chooser])
+else
+	AC_DEFINE([ENABLE_NATIVE_FILE_CHOOSER], [0], [Native file chooser])
+fi
 # }}}
 
 # debug option {{{
@@ -92,7 +105,7 @@ AC_MSG_RESULT([${enable_debug}])
 if test "${enable_debug}" = "yes" ; then
 	AC_DEFINE([G_DISABLE_DEPRECATED], [1], [disable glib deprecated])
 	AC_DEFINE([GDK_DISABLE_DEPRECATED], [1], [disable gdk deprecated])
-	AC_DEFINE([GTK_DISABLE_DEPRECATED], [1], [disable gtk+ deprecated])
+	AC_DEFINE([GTK_DISABLE_DEPRECATED], [1], [disable gtk deprecated])
 else
 	AC_DEFINE([G_DISABLE_ASSERT], [1], [disable glib assert])
 	AC_DEFINE([G_DISABLE_CAST_CHECKS], [1], [disable glib cast checks])
@@ -106,14 +119,15 @@ AC_ARG_ENABLE([blake2],
 	[enable_blake2="${enableval}"], [enable_blake2="yes"])
 AC_MSG_RESULT([${enable_blake2}])
 AM_CONDITIONAL([ENABLE_BLAKE2], [test "${enable_blake2}" = "yes"])
-AC_DEFINE([ENABLE_BLAKE2], [0], [Use libb2])
 
 if test "${enable_blake2}" = "yes" ; then
 	AC_CHECK_HEADER([blake2.h], [:], [AC_MSG_ERROR([blake2 header not found])])
 	AC_CHECK_LIB([b2], [blake2sp_init], [:], [AC_MSG_ERROR([blake2 library not found])])
 	BLAKE2_LIBS="-lb2"
 	AC_SUBST([BLAKE2_LIBS])
-	AC_DEFINE([ENABLE_BLAKE2], [1])
+	AC_DEFINE([ENABLE_BLAKE2], [1], [libb2])
+else
+	AC_DEFINE([ENABLE_BLAKE2], [0], [libb2])
 fi
 # }}}
 
@@ -124,7 +138,6 @@ AC_ARG_ENABLE([gcrypt],
 	[enable_gcrypt="${enableval}"], [enable_gcrypt="yes"])
 AC_MSG_RESULT([${enable_gcrypt}])
 AM_CONDITIONAL([ENABLE_GCRYPT], [test "${enable_gcrypt}" = "yes"])
-AC_DEFINE([ENABLE_GCRYPT], [0], [Use Libgcrypt])
 
 gcrypt_funcs=
 
@@ -133,7 +146,7 @@ AC_DEFINE_UNQUOTED([HASH_LIB_GCRYPT_MIN_VER], ["${HASH_LIB_GCRYPT_MIN_VER}"], [r
 
 if test "${enable_gcrypt}" = "yes" ; then
 	AM_PATH_LIBGCRYPT(["${HASH_LIB_GCRYPT_MIN_VER}"], [:], [AC_MSG_ERROR([Libgcrypt not found])])
-	AC_DEFINE([ENABLE_GCRYPT], [1])
+	AC_DEFINE([ENABLE_GCRYPT], [1], [Libgcrypt])
 
 	ac_save_CFLAGS="${CFLAGS}"
 	CFLAGS="${CFLAGS} ${LIBGCRYPT_CFLAGS} ${LIBGCRYPT_LIBS}"
@@ -146,6 +159,8 @@ if test "${enable_gcrypt}" = "yes" ; then
 		[#include <gcrypt.h>])
 
 	CFLAGS="${ac_save_CFLAGS}"
+else
+	AC_DEFINE([ENABLE_GCRYPT], [0], [Libgcrypt])
 fi
 # }}}
 
@@ -156,10 +171,11 @@ AC_ARG_ENABLE([glib-checksums],
 	[enable_glib_checksums="${enableval}"], [enable_glib_checksums="no"])
 AC_MSG_RESULT([${enable_glib_checksums}])
 AM_CONDITIONAL([ENABLE_GLIB_CHECKSUMS], [test "${enable_glib_checksums}" = "yes"])
-AC_DEFINE([ENABLE_GLIB_CHECKSUMS], [0], [Use Glib Checksums])
 
 if test "${enable_glib_checksums}" = "yes" ; then
-	AC_DEFINE([ENABLE_GLIB_CHECKSUMS], [1])
+	AC_DEFINE([ENABLE_GLIB_CHECKSUMS], [1], [Glib Checksums])
+else
+	AC_DEFINE([ENABLE_GLIB_CHECKSUMS], [0], [Glib Checksums])
 fi
 # }}}
 
@@ -171,10 +187,11 @@ AC_ARG_ENABLE([internal-md6],
 	[enable_internal_md6="${enableval}"], [enable_internal_md6="yes"])
 AC_MSG_RESULT([${enable_internal_md6}])
 AM_CONDITIONAL([ENABLE_MD6], [test "${enable_internal_md6}" = "yes"])
-AC_DEFINE([ENABLE_MD6], [0], [Use MD6])
 
 if test "${enable_internal_md6}" = "yes" ; then
-	AC_DEFINE([ENABLE_MD6], [1])
+	AC_DEFINE([ENABLE_MD6], [1], [MD6])
+else
+	AC_DEFINE([ENABLE_MD6], [0], [MD6])
 fi
 # }}}
 
@@ -185,13 +202,14 @@ AC_ARG_ENABLE([libcrypto],
 	[enable_libcrypto="${enableval}"], [enable_libcrypto="no"])
 AC_MSG_RESULT([${enable_libcrypto}])
 AM_CONDITIONAL([ENABLE_LIBCRYPTO], [test "${enable_libcrypto}" = "yes"])
-AC_DEFINE([ENABLE_LIBCRYPTO], [0], [Use libcrypto])
 
 if test "${enable_libcrypto}" = "yes" ; then
 	PKG_CHECK_MODULES([LIBCRYPTO], [libcrypto >= 1.1])
 	AC_SUBST([LIBCRYPTO_CFLAGS])
 	AC_SUBST([LIBCRYPTO_LIBS])
-	AC_DEFINE([ENABLE_LIBCRYPTO], [1])
+	AC_DEFINE([ENABLE_LIBCRYPTO], [1], [libcrypto])
+else
+	AC_DEFINE([ENABLE_LIBCRYPTO], [0], [libcrypto])
 fi
 # }}}
 
@@ -202,47 +220,31 @@ AC_ARG_ENABLE([linux-crypto],
 	[enable_linux_crypto="${enableval}"], [enable_linux_crypto="no"])
 AC_MSG_RESULT([${enable_linux_crypto}])
 AM_CONDITIONAL([ENABLE_LINUX_CRYPTO], [test "${enable_linux_crypto}" = "yes"])
-AC_DEFINE([ENABLE_LINUX_CRYPTO], [0], [Use Linux Crypto])
 
 if test "${enable_linux_crypto}" = "yes" ; then
 	AC_CHECK_HEADER([linux/if_alg.h], [:], [AC_MSG_ERROR([linux/if_alg.h not found])])
-	AC_DEFINE([ENABLE_LINUX_CRYPTO], [1])
+	AC_DEFINE([ENABLE_LINUX_CRYPTO], [1], [Linux kernel AF_ALG])
+else
+	AC_DEFINE([ENABLE_LINUX_CRYPTO], [0], [Linux kernel AF_ALG])
 fi
 # }}}
 
 # mbedtls option {{{
-AC_MSG_CHECKING([whether to use mbed TLS])
+AC_MSG_CHECKING([whether to use Mbed TLS])
 AC_ARG_ENABLE([mbedtls],
-	[AS_HELP_STRING([--enable-mbedtls], [use mbed TLS])],
+	[AS_HELP_STRING([--enable-mbedtls], [use Mbed TLS])],
 	[enable_mbedtls="${enableval}"], [enable_mbedtls="no"])
 AC_MSG_RESULT([${enable_mbedtls}])
 AM_CONDITIONAL([ENABLE_MBEDTLS], [test "${enable_mbedtls}" = "yes"])
-AC_DEFINE([ENABLE_MBEDTLS], [0], [Use mbed TLS])
 
 if test "${enable_mbedtls}" = "yes" ; then
 	AC_CHECK_HEADER([mbedtls/md.h], [:], [AC_MSG_ERROR([mbedtls headers not found])])
 	AC_CHECK_LIB([mbedcrypto], [mbedtls_md_update], [:], [AC_MSG_ERROR([mbedtls library not found])])
 	MBEDTLS_LIBS="-lmbedcrypto"
 	AC_SUBST([MBEDTLS_LIBS])
-	AC_DEFINE([ENABLE_MBEDTLS], [1])
-fi
-# }}}
-
-# mhash option {{{
-AC_MSG_CHECKING([whether to use the mhash library])
-AC_ARG_ENABLE([mhash],
-	[AS_HELP_STRING([--enable-mhash], [use the mhash library])],
-	[enable_mhash="${enableval}"], [enable_mhash="no"])
-AC_MSG_RESULT([${enable_mhash}])
-AM_CONDITIONAL([ENABLE_MHASH], [test "${enable_mhash}" = "yes"])
-AC_DEFINE([ENABLE_MHASH], [0], [Use mhash])
-
-if test "${enable_mhash}" = "yes" ; then
-	AC_CHECK_HEADER([mhash.h], [:], [AC_MSG_ERROR([mhash.h not found])])
-	AC_CHECK_LIB([mhash], [mhash], [:], [AC_MSG_ERROR([mhash library not found])])
-	MHASH_LIBS="-lmhash"
-	AC_SUBST([MHASH_LIBS])
-	AC_DEFINE([ENABLE_MHASH], [1])
+	AC_DEFINE([ENABLE_MBEDTLS], [1], [Mbed TLS])
+else
+	AC_DEFINE([ENABLE_MBEDTLS], [0], [Mbed TLS])
 fi
 # }}}
 
@@ -253,13 +255,14 @@ AC_ARG_ENABLE([nettle],
 	[enable_nettle="${enableval}"], [enable_nettle="no"])
 AC_MSG_RESULT([${enable_nettle}])
 AM_CONDITIONAL([ENABLE_NETTLE], [test "${enable_nettle}" = "yes"])
-AC_DEFINE([ENABLE_NETTLE], [0], [Use Nettle])
 
 if test "${enable_nettle}" = "yes" ; then
 	PKG_CHECK_MODULES([NETTLE], [nettle])
 	AC_SUBST([NETTLE_CFLAGS])
 	AC_SUBST([NETTLE_LIBS])
-	AC_DEFINE([ENABLE_NETTLE], [1])
+	AC_DEFINE([ENABLE_NETTLE], [1], [Nettle])
+else
+	AC_DEFINE([ENABLE_NETTLE], [0], [Nettle])
 fi
 # }}}
 
@@ -270,13 +273,14 @@ AC_ARG_ENABLE([zlib],
 	[enable_zlib="${enableval}"], [enable_zlib="yes"])
 AC_MSG_RESULT([${enable_zlib}])
 AM_CONDITIONAL([ENABLE_ZLIB], [test "${enable_zlib}" = "yes"])
-AC_DEFINE([ENABLE_ZLIB], [0], [Use zlib])
 
 if test "${enable_zlib}" = "yes" ; then
 	PKG_CHECK_MODULES([ZLIB], [zlib])
 	AC_SUBST([ZLIB_CFLAGS])
 	AC_SUBST([ZLIB_LIBS])
-	AC_DEFINE([ENABLE_ZLIB], [1])
+	AC_DEFINE([ENABLE_ZLIB], [1], [zlib])
+else
+	AC_DEFINE([ENABLE_ZLIB], [0], [zlib])
 fi
 # }}}
 
@@ -329,6 +333,12 @@ if test "${enable_nautilus}" = "yes" ; then
 	AC_SUBST([NAUTILUS_LIBS])
 	NAUTILUS_EXTENSION_DIR=`${PKG_CONFIG} --variable=extensiondir libnautilus-extension`
 	AC_SUBST([NAUTILUS_EXTENSION_DIR])
+
+	# nautilus-3.29.90+ moved to a different header file
+	ac_save_CPPFLAGS="${CPPFLAGS}"
+	CPPFLAGS="${CPPFLAGS} ${NAUTILUS_CFLAGS}"
+	AC_CHECK_HEADERS([nautilus-extension.h])
+	CPPFLAGS="${ac_save_CPPFLAGS}"
 fi
 # }}}
 
@@ -378,13 +388,13 @@ AM_CONDITIONAL([ENABLE_THUNAR], [test "${enable_thunar}" = "yes"])
 
 AC_MSG_CHECKING([which Thunarx version to use])
 AC_ARG_WITH([thunarx],
-	[AS_HELP_STRING([--with-thunarx=2|3], [Thunarx version to use [default=3]])],
+	[AS_HELP_STRING([--with-thunarx=3], [Thunarx version to use [default=3]])],
 	[with_thunar="${withval}"], [with_thunarx="3"])
 AC_MSG_RESULT([${with_thunarx}])
 
 if test "${enable_thunar}" = "yes" ; then
 	# Check for thunar
-	PKG_CHECK_MODULES([THUNAR], ["thunarx-${with_thunarx}"])
+	PKG_CHECK_MODULES([THUNAR], ["thunarx-${with_thunarx}" >= 1.7.0])
 	AC_SUBST([THUNAR_CFLAGS])
 	AC_SUBST([THUNAR_LIBS])
 	THUNAR_EXTENSION_DIR=`${PKG_CONFIG} --variable=extensionsdir "thunarx-${with_thunarx}"`
@@ -402,16 +412,21 @@ AM_CONDITIONAL([ENABLE_NAUTILUS_DATA], [
 # nls option {{{
 AM_CONDITIONAL([ENABLE_NLS], [test "${enable_nls}" != "no"])
 
-if test "${enable_nls}" = "no" ; then
-	AC_DEFINE([ENABLE_NLS], [0])
-else
+if test "${enable_nls}" != "no" ; then
+	AC_DEFINE([ENABLE_NLS], [1], [Native Language Support])
 	GETTEXT_PACKAGE="${PACKAGE}"
 	AC_SUBST([GETTEXT_PACKAGE])
 	AC_DEFINE_UNQUOTED([GETTEXT_PACKAGE], ["${GETTEXT_PACKAGE}"], [Define the gettext package])
 	IT_PROG_INTLTOOL([0.40.6])
 	AM_GLIB_GNU_GETTEXT
+else
+	AC_DEFINE([ENABLE_NLS], [0], [Native Language Support])
 fi
 # }}}
+
+# Matches preferred order from src/hash/hash-lib.c
+HASH_LIBS="blake2 gcrypt libcrypto mbedtls nettle linux_crypto zlib glib_checksums internal_md6"
+AC_SUBST([HASH_LIBS])
 
 AC_DEFINE_UNQUOTED([G_LOG_DOMAIN], ["${PACKAGE_NAME}"], [Define the Glib log domain])
 AC_DEFINE([HASH_FILE_BUFFER_SIZE], [131072], [Define file read buffer size (bytes)])
@@ -420,6 +435,12 @@ AC_DEFINE([HASH_FILE_REPORT_INTERVAL], [166], [Define progress report interval (
 AC_CONFIG_FILES([Makefile])
 AC_CONFIG_FILES([data/Makefile])
 AC_CONFIG_FILES([data/appdata/Makefile])
+AC_CONFIG_FILES([data/appdata/org.gtkhash.gtkhash.appdata.xml.in])
+AC_CONFIG_FILES([data/appdata/org.gtkhash.caja.metainfo.xml.in])
+AC_CONFIG_FILES([data/appdata/org.gtkhash.nautilus.metainfo.xml.in])
+AC_CONFIG_FILES([data/appdata/org.gtkhash.nemo.metainfo.xml.in])
+AC_CONFIG_FILES([data/appdata/org.gtkhash.peony.metainfo.xml.in])
+AC_CONFIG_FILES([data/appdata/org.gtkhash.thunar.metainfo.xml.in])
 AC_CONFIG_FILES([data/caja/Makefile])
 AC_CONFIG_FILES([data/caja/libgtkhash-properties-caja.caja-extension.in])
 AC_CONFIG_FILES([data/icons/Makefile])
@@ -429,6 +450,7 @@ AC_CONFIG_FILES([data/peony/libgtkhash-properties-peony.peony-extension.in])
 AC_CONFIG_FILES([po/Makefile.in])
 AC_CONFIG_FILES([src/Makefile])
 AC_CONFIG_FILES([src/hash/Makefile])
+AC_CONFIG_FILES([src/test.md5sum])
 AC_CONFIG_FILES([src/nautilus/Makefile])
 AC_CONFIG_FILES([src/util/Makefile])
 AC_OUTPUT
@@ -445,6 +467,7 @@ echo "  gtkhash-thunar:     ${enable_thunar} (thunarx-${with_thunarx})"
 blake2_funcs="
 	BLAKE2b BLAKE2s BLAKE2bp BLAKE2sp"
 gcrypt_funcs="${gcrypt_funcs}
+	CRC32
 	GOST
 	MD4
 	MD5
@@ -456,7 +479,7 @@ gcrypt_funcs="${gcrypt_funcs}
 glib_checksums_funcs="
 	MD5
 	SHA1
-	SHA256 SHA512"
+	SHA256 SHA384 SHA512"
 internal_md6_funcs="
 	MD6-224 MD6-256 MD6-384 MD6-512"
 libcrypto_funcs="
@@ -468,8 +491,12 @@ libcrypto_funcs="
 	RIPEMD160
 	SHA1
 	SHA224 SHA256 SHA384 SHA512
+	SHA3-224 SHA3-256 SHA3-384 SHA3-512
+	SM3
 	WHIRLPOOL"
 linux_crypto_funcs="
+	BLAKE2b BLAKE2s
+	CRC32C
 	MD4
 	MD5
 	RIPEMD128 RIPEMD160 RIPEMD256 RIPEMD320
@@ -485,18 +512,6 @@ mbedtls_funcs="
 	RIPEMD160
 	SHA1
 	SHA224 SHA256 SHA384 SHA512"
-mhash_funcs="
-	GOST
-	HAVAL128-3 HAVAL160-3 HAVAL192-3 HAVAL224-3 HAVAL256-3
-	MD2
-	MD4
-	MD5
-	RIPEMD128 RIPEMD160 RIPEMD256 RIPEMD320
-	SHA1
-	SHA224 SHA256 SHA384 SHA512
-	SNEFRU128 SNEFRU256
-	TIGER192
-	WHIRLPOOL"
 nettle_funcs="
 	GOST
 	MD2
@@ -518,9 +533,8 @@ have_libs=""
 for func in \
 	ADLER32 \
 	BLAKE2b BLAKE2s BLAKE2bp BLAKE2sp \
-	CRC32 \
+	CRC32 CRC32C \
 	GOST \
-	HAVAL128-3 HAVAL160-3 HAVAL192-3 HAVAL224-3 HAVAL256-3 \
 	MD2 \
 	MD4 \
 	MD5 \
@@ -530,25 +544,13 @@ for func in \
 	SHA1 \
 	SHA224 SHA256 SHA384 SHA512 \
 	SHA3-224 SHA3-256 SHA3-384 SHA3-512 \
-	SNEFRU128 SNEFRU256 \
+	SM3 \
 	TIGER192 \
 	WHIRLPOOL
 do
 	printf "  %-20s" "${func}"
 	enabled=""
-	# Matches preferred order from src/hash/hash-lib.c
-	for lib in \
-		zlib \
-		blake2 \
-		gcrypt \
-		libcrypto \
-		mbedtls \
-		nettle \
-		linux_crypto \
-		glib_checksums \
-		mhash \
-		internal_md6
-	do
+	for lib in ${HASH_LIBS} ; do
 		eval test \${enable_${lib}} = "yes" || continue
 
 		if eval echo \${${lib}_funcs} | tr ' ' '\n' \

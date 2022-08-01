@@ -1,5 +1,5 @@
 /*
- *   Copyright (C) 2007-2017 Tristan Heaven <tristan@tristanheaven.net>
+ *   Copyright (C) 2007-2020 Tristan Heaven <tristan@tristanheaven.net>
  *
  *   This file is part of GtkHash.
  *
@@ -28,19 +28,25 @@
 #include <gtk/gtk.h>
 
 #include "callbacks.h"
+#include "check.h"
 #include "gui.h"
 #include "hash.h"
 #include "list.h"
-#include "resources.h"
+#include "opts.h"
 #include "hash/hash-func.h"
+
+#ifndef G_SOURCE_FUNC
+#define G_SOURCE_FUNC(f) ((GSourceFunc) (void (*)(void)) (f))
+#endif
 
 static void delay(void)
 {
-	if (g_test_slow())
-		g_usleep(G_USEC_PER_SEC / 10);
+	for (int i = 0; i < 10; i++) {
+		while (gtk_events_pending())
+			gtk_main_iteration();
 
-	while (gtk_events_pending())
-		gtk_main_iteration();
+		g_usleep(G_USEC_PER_SEC / 250);
+	}
 }
 
 static void select_func(const enum hash_func_e id, const bool active)
@@ -54,6 +60,14 @@ static void select_func(const enum hash_func_e id, const bool active)
 	g_assert_true(hash.funcs[id].enabled == active);
 }
 
+static void select_digest_format(const enum digest_format_e format)
+{
+	gui_set_digest_format(format);
+	delay();
+
+	g_assert_true(gui_get_digest_format() == format);
+}
+
 static void test_hash_func_digest(const enum hash_func_e id, const char *text,
 	const char *hmac, const char *digest)
 {
@@ -61,10 +75,11 @@ static void test_hash_func_digest(const enum hash_func_e id, const char *text,
 	gtk_entry_set_text(gui.entry_text, text);
 
 	if (hmac) {
+		gtk_toggle_button_set_active(gui.dialog_togglebutton_show_hmac, true);
 		gtk_toggle_button_set_active(gui.togglebutton_hmac_text, true);
-		gtk_entry_set_visibility(gui.entry_hmac_text, true);
 		gtk_entry_set_text(gui.entry_hmac_text, hmac);
 	} else {
+		gtk_toggle_button_set_active(gui.dialog_togglebutton_show_hmac, false);
 		gtk_toggle_button_set_active(gui.togglebutton_hmac_text, false);
 		gtk_entry_set_text(gui.entry_hmac_text, "");
 	}
@@ -97,12 +112,8 @@ static void test_hash_func(const struct hash_func_s *func)
 	t(BLAKE2BP,   "", "b5ef811a8038f70b628fa8b294daae7492b1ebe343a80eaabbf1f6ae664dd67b9d90b0120791eab81dc96985f28849f6a305186a85501b405114bfa678df9380");
 	t(BLAKE2SP,   "", "dd0e891776933f43c7d032b08a917e25741f8aa9a12c12e1cac8801500f2ca4f");
 	t(CRC32,      "", "00000000");
+	t(CRC32C,     "", "00000000");
 	t(GOST,       "", "ce85b99cc46752fffee35cab9a7b0278abb4c2d2055cff685af4912c49490f8d");
-	t(HAVAL128_3, "", "c68f39913f901f3ddf44c707357a7d70");
-	t(HAVAL160_3, "", "d353c3ae22a25401d257643836d7231a9a95f953");
-	t(HAVAL192_3, "", "e9c48d7903eaf2a91c5b350151efcb175c0fc82de2289a4e");
-	t(HAVAL224_3, "", "c5aae9d47bffcaaf84a8c6e7ccacd60a0dd1932be7b1a192b9214b6d");
-	t(HAVAL256_3, "", "4f6938531f0bc8991f62da7bbd6f7de3fad44562b8c6f4ebf146d5b4e46f7c17");
 	t(MD2,        "", "8350e5a3e24c153df2275c9f80692773");
 	t(MD4,        "", "31d6cfe0d16ae931b73c59d7e0c089c0");
 	t(MD5,        "", "d41d8cd98f00b204e9800998ecf8427e");
@@ -123,12 +134,12 @@ static void test_hash_func(const struct hash_func_s *func)
 	t(SHA3_256,   "", "a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a");
 	t(SHA3_384,   "", "0c63a75b845e4f7d01107d852e4c2485c51a50aaaa94fc61995e71bbee983a2ac3713831264adb47fb6bd1e058d5f004");
 	t(SHA3_512,   "", "a69f73cca23a9ac5c8b567dc185a756e97c982164fe25859e0d1dcc1475c80a615b2123af1f5f94c11e3e9402c3ac558f500199d95b6d3e301758586281dcd26");
-	t(SNEFRU128,  "", "8617f366566a011837f4fb4ba5bedea2");
-	t(SNEFRU256,  "", "8617f366566a011837f4fb4ba5bedea2b892f3ed8b894023d16ae344b2be5881");
+	t(SM3,        "", "1ab21d8355cfa17f8e61194831e81a8f22bec8c728fefb747ed035eb5082aa2b");
 	t(TIGER192,   "", "24f0130c63ac933216166e76b1bb925ff373de2d49584e7a");
 	t(WHIRLPOOL,  "", "19fa61d75522a4669b44e39c1d2e1726c530232130d407f89afee0964997f7a73e83be698b288febcf88e3e03c4f0757ea8964e59b63d93708b138cc42a66eb3");
 
 	t(CRC32,     "The quick brown fox jumps over the lazy dog", "414fa339");
+	t(CRC32C,    "The quick brown fox jumps over the lazy dog", "22620404");
 	t(BLAKE2B,   "The quick brown fox jumps over the lazy dog", "a8add4bdddfd93e4877d2746e62817b116364a1fa7bc148d95090bc7333b3673f82401cf7aa2e4cb1ecd90296e3f14cb5413f8ed77be73045b13914cdcd6a918");
 	t(GOST,      "The quick brown fox jumps over the lazy dog", "77b7fa410c9ac58a25f49bca7d0468c9296529315eaca76bd1a10f376d1f4294");
 	t(MD2,       "The quick brown fox jumps over the lazy dog", "03d85a0d629d2c442e987525319fc471");
@@ -144,8 +155,6 @@ static void test_hash_func(const struct hash_func_s *func)
 	t(SHA3_256,  "The quick brown fox jumps over the lazy dog", "69070dda01975c8c120c3aada1b282394e7f032fa9cf32f4cb2259a0897dfc04");
 	t(SHA3_384,  "The quick brown fox jumps over the lazy dog", "7063465e08a93bce31cd89d2e3ca8f602498696e253592ed26f07bf7e703cf328581e1471a7ba7ab119b1a9ebdf8be41");
 	t(SHA3_512,  "The quick brown fox jumps over the lazy dog", "01dedd5de4ef14642445ba5f5b97c15e47b9ad931326e4b0727cd94cefc44fff23f07bf543139939b49128caf436dc1bdee54fcb24023a08d9403f9b4bf0d450");
-	t(SNEFRU128, "The quick brown fox jumps over the lazy dog", "59d9539d0dd96d635b5bdbd1395bb86c");
-	t(SNEFRU256, "The quick brown fox jumps over the lazy dog", "674caa75f9d8fd2089856b95e93a4fb42fa6c8702f8980e11d97a142d76cb358");
 	t(WHIRLPOOL, "The quick brown fox jumps over the lazy dog", "b97de512e91e3828b40d2b0fdce9ceb3c4a71f9bea8d88e75c4fa854df36725fd2b52eb6544edcacd6f8beddfea403cb55ae31f03ad62a5ef54e42ee82c3fb35");
 
 	t(RIPEMD128, "message digest", "9e327b3d6e523062afc1132d7df9d1b8");
@@ -156,7 +165,13 @@ static void test_hash_func(const struct hash_func_s *func)
 
 	t(ADLER32,  "abc", "024d0127");
 	t(CRC32,    "abc", "352441c2");
+	t(SM3,      "abc", "66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0");
 	t(TIGER192, "abc", "f258c1e88414ab2a527ab541ffc5b8bf935f7b951c132951");
+
+	t(CRC32,  "123456789", "cbf43926");
+	t(CRC32C, "123456789", "e3069283");
+
+	t(SM3, "abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd", "debe9ff92275b8a138604889c18e5a4d6fdb70e5387e5765293dcba39c0c5732");
 
 #undef t
 
@@ -168,6 +183,11 @@ static void test_hash_func(const struct hash_func_s *func)
 
 static void test_hash_func_hmac(const struct hash_func_s *func)
 {
+	if (!func->supported || !func->hmac_supported) {
+		g_test_skip("not supported");
+		return;
+	}
+
 	bool tested = false;
 
 #define t(FUNC, TEXT, HMAC, DIGEST) \
@@ -222,6 +242,10 @@ static void test_hash_func_hmac(const struct hash_func_s *func)
 		"what do ya want for nothing?",
 		"Jefe",
 		"a30e01098bc6dbbf45690f3a7e9e6d0f8bbea2a39e6148008fd05e44");
+	t(SHA224,
+		"This is a test using a larger than block-size key and a larger than block-size data. The key needs to be hashed before being used by the HMAC algorithm.",
+		"\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa",
+		"3a854166ac5d9f023f54d517d0b39dbd946770db9c2b95c9f6f565d1");
 	t(SHA256,
 		"Hi There",
 		"\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b",
@@ -230,6 +254,10 @@ static void test_hash_func_hmac(const struct hash_func_s *func)
 		"what do ya want for nothing?",
 		"Jefe",
 		"5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843");
+	t(SHA256,
+		"This is a test using a larger than block-size key and a larger than block-size data. The key needs to be hashed before being used by the HMAC algorithm.",
+		"\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa",
+		"9b09ffa71b942fcb27635fbcd5b0e944bfdc63644f0713938a7f51535c3a35e2");
 	t(SHA384,
 		"Hi There",
 		"\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b",
@@ -238,6 +266,10 @@ static void test_hash_func_hmac(const struct hash_func_s *func)
 		"what do ya want for nothing?",
 		"Jefe",
 		"af45d2e376484031617f78d2b58a6b1b9c7ef464f5a01b47e42ec3736322445e8e2240ca5e69e2c78b3239ecfab21649");
+	t(SHA384,
+		"This is a test using a larger than block-size key and a larger than block-size data. The key needs to be hashed before being used by the HMAC algorithm.",
+		"\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa",
+		"6617178e941f020d351e2f254e8fd32c602420feb0b8fb9adccebb82461e99c5a678cc31e799176d3860e6110c46523e");
 	t(SHA512,
 		"Hi There",
 		"\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b\x0b",
@@ -246,6 +278,10 @@ static void test_hash_func_hmac(const struct hash_func_s *func)
 		"what do ya want for nothing?",
 		"Jefe",
 		"164b7a7bfcf819e2e395fbe73b56e0a387bd64222e831fd610270cd7ea2505549758bf75c05a994a6d034f65f8f0e6fdcaeab1a34d4a6b4b636e070a38bce737");
+	t(SHA512,
+		"This is a test using a larger than block-size key and a larger than block-size data. The key needs to be hashed before being used by the HMAC algorithm.",
+		"\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa",
+		"e37b6a775dc87dbaa4dfa9f96e5e3ffddebd71f8867289865df5a32d20cdc944b6022cac3c4982b10d5eeb55c3e4de15134676fb6de0446065c97440fa8c6a58");
 
 	// http://wolfgang-ehrhardt.de/hmac-sha3-testvectors.html
 	t(SHA3_224,
@@ -289,31 +325,327 @@ static void test_hash_func_hmac(const struct hash_func_s *func)
 	select_func(func->id, false);
 }
 
+static void test_opt_help(void)
+{
+	if (g_test_subprocess()) {
+		gint argc;
+		char **argv;
+		g_shell_parse_argv("t --help", &argc, &argv, NULL);
+
+		opts_preinit(&argc, &argv);
+
+		exit(EXIT_FAILURE);
+	}
+
+	g_test_trap_subprocess(NULL, 0, 0);
+	g_test_trap_assert_passed();
+	g_test_trap_assert_stdout("*--help*");
+	g_test_trap_assert_stdout("*--version*");
+}
+
+static void test_opt_version(void)
+{
+	if (g_test_subprocess()) {
+		gint argc;
+		char **argv;
+		g_shell_parse_argv("t --version", &argc, &argv, NULL);
+
+		opts_preinit(&argc, &argv);
+
+		exit(EXIT_FAILURE);
+	}
+
+	g_test_trap_subprocess(NULL, 0, 0);
+	g_test_trap_assert_passed();
+	g_test_trap_assert_stdout(PACKAGE_STRING "*");
+}
+
+static void test_opt_check_text(void)
+{
+	if (g_test_subprocess()) {
+		gint argc;
+		char **argv;
+		g_shell_parse_argv("t -c fail -t aa --check 0123abcdef", &argc, &argv, NULL);
+
+		opts_preinit(&argc, &argv);
+		opts_postinit();
+		delay();
+
+		puts(gtk_entry_get_text(gui.entry_check_text));
+		exit(EXIT_SUCCESS);
+	}
+
+	g_test_trap_subprocess(NULL, 0, 0);
+	g_test_trap_assert_passed();
+	g_test_trap_assert_stdout("0123abcdef*");
+}
+
+static void test_opt_check_file(void)
+{
+	if (g_test_subprocess()) {
+		gint argc;
+		char **argv;
+		char *args = g_strdup_printf("t --check-file '%s'",
+			g_test_get_filename(G_TEST_BUILT, "test.md5sum", NULL));
+
+		g_shell_parse_argv(args, &argc, &argv, NULL);
+		g_free(args);
+
+		opts_preinit(&argc, &argv);
+		opts_postinit();
+		delay();
+
+		g_assert(hash.funcs[HASH_FUNC_MD5].supported);
+		g_assert(hash.funcs[HASH_FUNC_MD5].enabled);
+		g_assert(gui.view == GUI_VIEW_FILE_LIST);
+		g_assert(list.rows == 9);
+
+		// OK to exit before finish, with warnings
+		g_test_expect_message(G_LOG_DOMAIN, G_LOG_LEVEL_WARNING, "*");
+		gdk_threads_add_timeout_seconds(2, G_SOURCE_FUNC(exit), NULL);
+
+		for (;;)
+			gtk_main_iteration_do(false);
+
+		exit(EXIT_FAILURE);
+	}
+
+	g_test_trap_subprocess(NULL, 0, 0);
+	g_test_trap_assert_passed();
+	g_test_trap_assert_stderr("*notfound.bytes*");
+}
+
+static void test_opt_function(void)
+{
+	if (g_test_subprocess()) {
+		enum hash_func_e id = HASH_FUNC_INVALID;
+
+		// Select first available function for the test
+		for (int i = 0; i < HASH_FUNCS_N; i++) {
+			if (hash.funcs[i].supported) {
+				id = i;
+				break;
+			}
+		}
+
+		if (id == HASH_FUNC_INVALID)
+			exit(EXIT_FAILURE);
+
+		// Disable the function
+		gtk_toggle_button_set_active(gui.hash_widgets[id].button, false);
+		delay();
+
+		if (hash.funcs[id].enabled)
+			exit(EXIT_FAILURE);
+
+		// Enable the function from cmdline
+		char *str = g_strdup_printf("%s %s", "t --function XX -f", hash.funcs[id].name);
+		gint argc;
+		char **argv;
+		g_shell_parse_argv(str, &argc, &argv, NULL);
+
+		opts_preinit(&argc, &argv);
+
+		if (hash.funcs[id].enabled)
+			exit(EXIT_SUCCESS);
+		else
+			exit(EXIT_FAILURE);
+	}
+
+	g_test_trap_subprocess(NULL, 0, 0);
+	g_test_trap_assert_passed();
+	g_test_trap_assert_stderr("*Unknown*XX*");
+}
+
+static void test_opt_file(void)
+{
+	if (g_test_subprocess()) {
+		gint argc;
+		char **argv;
+		char *args = g_strdup_printf("t -- '%s'",
+			g_test_get_filename(G_TEST_BUILT, "10M.bytes", NULL));
+
+		g_shell_parse_argv(args, &argc, &argv, NULL);
+		g_free(args);
+
+		select_func(HASH_FUNC_MD5, true);
+
+		opts_preinit(&argc, &argv);
+		opts_postinit();
+		delay();
+
+		g_assert(gui.view == GUI_VIEW_FILE);
+
+		// Started from cmdline
+		while (!*gtk_entry_get_text(gui.hash_widgets[HASH_FUNC_MD5].entry_file))
+			gtk_main_iteration_do(false);
+		puts(gtk_entry_get_text(gui.hash_widgets[HASH_FUNC_MD5].entry_file));
+
+		// Started from Hash button
+		gtk_button_clicked(gui.button_hash);
+		delay();
+		while (!*gtk_entry_get_text(gui.hash_widgets[HASH_FUNC_MD5].entry_file))
+			gtk_main_iteration_do(false);
+		puts(gtk_entry_get_text(gui.hash_widgets[HASH_FUNC_MD5].entry_file));
+
+		// Started from function label
+		gtk_button_clicked(GTK_BUTTON(gui.hash_widgets[HASH_FUNC_MD5].label_file));
+		delay();
+		while (!*gtk_entry_get_text(gui.hash_widgets[HASH_FUNC_MD5].entry_file))
+			gtk_main_iteration_do(false);
+		puts(gtk_entry_get_text(gui.hash_widgets[HASH_FUNC_MD5].entry_file));
+
+		exit(EXIT_SUCCESS);
+	}
+
+	g_test_trap_subprocess(NULL, 0, 0);
+	g_test_trap_assert_passed();
+	g_test_trap_assert_stdout(
+		"*f1c9645dbc14efddc7d8a322685f26eb*"
+		"*f1c9645dbc14efddc7d8a322685f26eb*"
+		"*f1c9645dbc14efddc7d8a322685f26eb*");
+}
+
+static void test_opt_file_list(void)
+{
+	if (g_test_subprocess()) {
+		gint argc;
+		char **argv;
+		char *args = g_strdup_printf("t -- '%s' '%s'",
+			g_test_get_filename(G_TEST_BUILT, "0.bytes", NULL),
+			g_test_get_filename(G_TEST_BUILT, "0.bytes", NULL));
+
+		g_shell_parse_argv(args, &argc, &argv, NULL);
+		g_free(args);
+
+		select_func(HASH_FUNC_MD5, true);
+
+		opts_preinit(&argc, &argv);
+		opts_postinit();
+		delay();
+
+		g_assert(gui.view == GUI_VIEW_FILE_LIST);
+		g_assert(list.rows == 2);
+
+		char *digest;
+		while (!(digest = list_get_digest(1, HASH_FUNC_MD5)) || !*digest)
+			gtk_main_iteration_do(false);
+		puts(digest);
+		g_free(digest);
+
+		gtk_tree_selection_select_all(gui.treeselection);
+		delay();
+		list_remove_selection();
+		delay();
+		g_assert(list.rows == 0);
+
+		exit(EXIT_SUCCESS);
+	}
+
+	g_test_trap_subprocess(NULL, 0, 0);
+	g_test_trap_assert_passed();
+	g_test_trap_assert_stdout("*d41d8cd98f00b204e9800998ecf8427e*");
+}
+
+static void test_digest_format_hex_lower()
+{
+	if (g_test_subprocess()) {
+		gui_set_view(GUI_VIEW_TEXT);
+		select_func(HASH_FUNC_MD5, true);
+		select_digest_format(DIGEST_FORMAT_HEX_LOWER);
+
+		puts(gtk_entry_get_text(gui.hash_widgets[HASH_FUNC_MD5].entry_text));
+
+		exit(EXIT_SUCCESS);
+	}
+
+	g_test_trap_subprocess(NULL, 0, 0);
+	g_test_trap_assert_passed();
+	g_test_trap_assert_stdout("*d41d8cd98f00b204e9800998ecf8427e*");
+}
+
+static void test_digest_format_hex_upper()
+{
+	if (g_test_subprocess()) {
+		gui_set_view(GUI_VIEW_TEXT);
+		delay();
+		select_func(HASH_FUNC_MD5, true);
+		select_digest_format(DIGEST_FORMAT_HEX_UPPER);
+
+		puts(gtk_entry_get_text(gui.hash_widgets[HASH_FUNC_MD5].entry_text));
+
+		exit(EXIT_SUCCESS);
+	}
+
+	g_test_trap_subprocess(NULL, 0, 0);
+	g_test_trap_assert_passed();
+	g_test_trap_assert_stdout("*D41D8CD98F00B204E9800998ECF8427E*");
+}
+
+static void test_digest_format_base64()
+{
+	if (g_test_subprocess()) {
+		gui_set_view(GUI_VIEW_TEXT);
+		select_func(HASH_FUNC_MD5, true);
+		select_digest_format(DIGEST_FORMAT_BASE64);
+
+		puts(gtk_entry_get_text(gui.hash_widgets[HASH_FUNC_MD5].entry_text));
+
+		exit(EXIT_SUCCESS);
+	}
+
+	g_test_trap_subprocess(NULL, 0, 0);
+	g_test_trap_assert_passed();
+	g_test_trap_assert_stdout("*1B2M2Y8AsgTpgAmY7PhCfg==*");
+}
+
 static void test_init(void)
 {
 	gui_set_view(GUI_VIEW_TEXT);
 	delay();
 
+	const char * const lib = g_getenv("GTKHASH_TEST_LIB");
+
 	// Test plain hash
 	for (int i = 0; i < HASH_FUNCS_N; i++) {
-		char *str = g_strdup_printf("/hash/func/%s", hash.funcs[i].name);
-		g_test_add_data_func(str, &hash.funcs[i],
+		if (lib && !hash.funcs[i].supported)
+			continue;
+
+		char *path = g_strdup_printf("/hash/lib/%s/%s", lib ? lib : "any",
+			hash.funcs[i].name);
+		g_test_add_data_func(path, &hash.funcs[i],
 			(GTestDataFunc)test_hash_func);
-		g_free(str);
+		g_free(path);
 	}
 
 	// Test HMAC
 	for (int i = 0; i < HASH_FUNCS_N; i++) {
-		if (!hash.funcs[i].supported || !hash.funcs[i].hmac_supported)
+		if (lib && (!hash.funcs[i].supported || !hash.funcs[i].hmac_supported))
 			continue;
 
-		char *str = g_strdup_printf("/hash/func/HMAC-%s", hash.funcs[i].name);
-		g_test_add_data_func(str, &hash.funcs[i],
+		char *path = g_strdup_printf("/hash/lib/%s/HMAC-%s", lib ? lib : "any",
+			hash.funcs[i].name);
+		g_test_add_data_func(path, &hash.funcs[i],
 			(GTestDataFunc)test_hash_func_hmac);
-		g_free(str);
+		g_free(path);
 	}
 
-	g_test_set_nonfatal_assertions();
+	if (lib)
+		return;
+
+	// Test cmdline options
+	g_test_add_func("/opt/help", test_opt_help);
+	g_test_add_func("/opt/version", test_opt_version);
+	g_test_add_func("/opt/check/text", test_opt_check_text);
+	g_test_add_func("/opt/check/file", test_opt_check_file);
+	g_test_add_func("/opt/function", test_opt_function);
+	g_test_add_func("/opt/file", test_opt_file);
+	g_test_add_func("/opt/file-list", test_opt_file_list);
+
+	// Test digest formats
+	g_test_add_func("/digest-format/base64", test_digest_format_base64);
+	g_test_add_func("/digest-format/hex-lower", test_digest_format_hex_lower);
+	g_test_add_func("/digest-format/hex-upper", test_digest_format_hex_upper);
 }
 
 int main(int argc, char **argv)
@@ -321,18 +653,25 @@ int main(int argc, char **argv)
 	gtk_test_init(&argc, &argv);
 
 	hash_init();
-	resources_register_resource();
 	gui_init();
-	list_init();
+	check_init();
 
 	// Ignore user input during testing
 	gtk_widget_set_sensitive(GTK_WIDGET(gui.window), false);
+	gtk_widget_set_sensitive(GTK_WIDGET(gui.dialog), false);
 
-	if (g_test_slow())
-		gtk_widget_show_now(GTK_WIDGET(gui.window));
+	gtk_widget_show_now(GTK_WIDGET(gui.window));
+	gtk_widget_show_now(GTK_WIDGET(gui.dialog));
 
 	callbacks_init();
 	test_init();
 
-	return g_test_run();
+	g_test_set_nonfatal_assertions();
+	const int status = g_test_run();
+
+	check_deinit();
+	gui_deinit();
+	hash_deinit();
+
+	return status;
 }
