@@ -1,2 +1,2 @@
 usr/lib/*/nemo/extensions-3.0/libgtkhash-properties-nemo.so
-usr/share/metainfo/nemo-gtkhash.metainfo.xml usr/share/metainfo
+usr/share/metainfo/org.gtkhash.nemo.metainfo.xml usr/share/metainfo

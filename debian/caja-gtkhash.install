@@ -1,2 +1,2 @@
 usr/lib/*/caja/extensions-2.0/libgtkhash-properties-caja.so
-usr/share/metainfo/caja-gtkhash.metainfo.xml usr/share/metainfo
+usr/share/metainfo/org.gtkhash.caja.metainfo.xml usr/share/metainfo
