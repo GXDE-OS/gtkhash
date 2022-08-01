@@ -11,7 +11,7 @@ gtkhash (1.4+git20220617-1) unstable; urgency=medium
   * New maintainer (Closes: #1015845)
   * d/copyright: add 2022 xiao sheng wen <atzlinux@sina.com>
   * New upstream version 1.4+git20220617 (Closes: #978830)
-  * rm d/patch/40-fix-invalid-tags.patch, not need
+  * remove d/patches, not need
   * update *.install, rename metainfo.xml files name, add org.gtkhash prefix
   * update d/gtkhash.install
      - rename desktop file to org.gtkhash.gtkhash.desktop
@@ -20,14 +20,17 @@ gtkhash (1.4+git20220617-1) unstable; urgency=medium
      - add libgtkhash-properties-caja.caja-extension file
   * add d/upstream/metadata
   * rm debian/source/local-options, don't use
+  * add d/clean
   * d/control:
-      - Build-Depends: + librsvg2-bin
+      - Build-Depends: + librsvg2-bin, - intltool
       - Update Homepage: https://gtkhash.org
-  * d/rules:
+  * d/rules: tune for new upstream version
       - add execute_before_dh_missing target
       - remove DEB_HOST_MULTIARCH variable, not use
+      - delete override_dh_makeshlibs target
+      - comment export DH_VERBOSE=1
 
- -- xiao sheng wen <atzlinux@sina.com>  Mon, 01 Aug 2022 16:42:41 +0800
+ -- xiao sheng wen <atzlinux@sina.com>  Mon, 01 Aug 2022 17:30:51 +0800
 
 gtkhash (1.2-1) unstable; urgency=medium
 
