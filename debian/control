@@ -11,6 +11,7 @@ Build-Depends: debhelper-compat (= 13),
                libthunarx-3-dev,
                libnemo-extension-dev,
                libcaja-extension-dev,
+               librsvg2-bin,
                intltool,
                xvfb,
                xauth
