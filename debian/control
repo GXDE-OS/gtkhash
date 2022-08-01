@@ -17,7 +17,7 @@ Build-Depends: debhelper-compat (= 13),
 Standards-Version: 4.6.1
 Vcs-Browser: https://salsa.debian.org/debian/gtkhash
 Vcs-Git: https://salsa.debian.org/debian/gtkhash.git
-Homepage: http://gtkhash.sourceforge.net
+Homepage: https://gtkhash.org
 Rules-Requires-Root: no
 
 Package: gtkhash
