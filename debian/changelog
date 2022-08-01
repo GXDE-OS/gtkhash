@@ -1,4 +1,4 @@
-gtkhash (1.4+git20220617-1) UNRELEASED; urgency=medium
+gtkhash (1.4+git20220617-1) unstable; urgency=medium
 
   * Set debhelper-compat version in Build-Depends.
   * Drop unnecessary dependency on dh-autoreconf.
@@ -8,14 +8,26 @@ gtkhash (1.4+git20220617-1) UNRELEASED; urgency=medium
   * Rules-Requires-Root: no (routine-update)
   * Bump Standards-Version: 4.6.1
   * update d/watch, use tags
-  * d/control: update Homepage: https://gtkhash.org
   * New maintainer (Closes: #1015845)
   * d/copyright: add 2022 xiao sheng wen <atzlinux@sina.com>
+  * New upstream version 1.4+git20220617 (Closes: #978830)
   * rm d/patch/40-fix-invalid-tags.patch, not need
+  * update *.install, rename metainfo.xml files name, add org.gtkhash prefix
+  * update d/gtkhash.install
+     - rename desktop file to org.gtkhash.gtkhash.desktop
+     - rename gtkhash.appdata.xml to org.gtkhash.gtkhash.appdata.xml
+  * update d/caja-gtkhash.install
+     - add libgtkhash-properties-caja.caja-extension file
+  * add d/upstream/metadata
   * rm debian/source/local-options, don't use
-  * New upstream version 1.4+git20220617
+  * d/control:
+      - Build-Depends: + librsvg2-bin
+      - Update Homepage: https://gtkhash.org
+  * d/rules:
+      - add execute_before_dh_missing target
+      - remove DEB_HOST_MULTIARCH variable, not use
 
- -- xiao sheng wen <atzlinux@sina.com>  Mon, 01 Aug 2022 14:34:06 +0800
+ -- xiao sheng wen <atzlinux@sina.com>  Mon, 01 Aug 2022 16:42:41 +0800
 
 gtkhash (1.2-1) unstable; urgency=medium
 
