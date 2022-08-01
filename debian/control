@@ -2,7 +2,7 @@ Source: gtkhash
 Section: utils
 Priority: optional
 Maintainer: Mònica Ramírez Arceda <monica@debian.org>
-Build-Depends: debhelper (>= 11),
+Build-Depends: debhelper-compat (= 11),
  libb2-dev,
  libgcrypt20-dev,
  nettle-dev,
