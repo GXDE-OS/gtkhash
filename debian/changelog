@@ -2,6 +2,7 @@ gtkhash (1.2-2) UNRELEASED; urgency=medium
 
   * Set debhelper-compat version in Build-Depends.
   * Drop unnecessary dependency on dh-autoreconf.
+  * debhelper-compat 13 (routine-update)
 
  -- xiao sheng wen <atzlinux@sina.com>  Mon, 01 Aug 2022 10:47:28 -0000
 
