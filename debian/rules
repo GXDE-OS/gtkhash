@@ -1,10 +1,8 @@
 #!/usr/bin/make -f
 export DH_VERBOSE=1
 
-PKG_DIR = debian/gtkhash
 DEB_HOST_MULTIARCH ?= $(shell dpkg-architecture -qDEB_HOST_MULTIARCH)
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
-export HOME = $(CURDIR)/debian/build
 
 %:
 	dh $@
@@ -17,22 +15,3 @@ override_dh_installchangelogs:
 
 override_dh_makeshlibs:
 	dh_makeshlibs -Xlibgtkhash-properties
-
-override_dh_install:
-	dh_install --list-missing
-
-override_dh_auto_install:
-	dh_auto_install
-	# Make sure there will be no *.la file
-	find debian -name "*.la" -delete
-
-override_dh_auto_test:
-	mkdir -p $(HOME)
-	dh_auto_test
-
-# Replace the upstream M4 files.
-override_dh_clean:
-	dh_clean
-	# Restore upstream glib-gettext.m4
-	[ ! -f m4/glib-gettext.m4.old ] || mv m4/glib-gettext.m4.old m4/glib-gettext.m4
-	rm -rf $(HOME)
