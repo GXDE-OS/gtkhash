@@ -1,4 +1,4 @@
-gtkhash (1.4-1) UNRELEASED; urgency=medium
+gtkhash (1.4+git20220617-1) UNRELEASED; urgency=medium
 
   * Set debhelper-compat version in Build-Depends.
   * Drop unnecessary dependency on dh-autoreconf.
@@ -8,13 +8,14 @@ gtkhash (1.4-1) UNRELEASED; urgency=medium
   * Rules-Requires-Root: no (routine-update)
   * Bump Standards-Version: 4.6.1
   * update d/watch, use tags
-  * New upstream version 1.4
   * d/control: update Homepage: https://gtkhash.org
   * New maintainer (Closes: #1015845)
   * d/copyright: add 2022 xiao sheng wen <atzlinux@sina.com>
   * rm d/patch/40-fix-invalid-tags.patch, not need
+  * rm debian/source/local-options, don't use
+  * New upstream version 1.4+git20220617
 
- -- xiao sheng wen <atzlinux@sina.com>  Mon, 01 Aug 2022 11:58:03 +0800
+ -- xiao sheng wen <atzlinux@sina.com>  Mon, 01 Aug 2022 14:34:06 +0800
 
 gtkhash (1.2-1) unstable; urgency=medium
 
