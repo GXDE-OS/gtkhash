@@ -12,6 +12,7 @@ gtkhash (1.4+git20220617-1) unstable; urgency=medium
   * d/copyright:
       - add src/hash/md6/* MIT License
       - update Upstream-contact email and year info
+      - add Files: po/* infos
       - add 2022 xiao sheng wen <atzlinux@sina.com>
   * New upstream version 1.4+git20220617 (Closes: #978830)
   * remove d/patches, not need
@@ -26,6 +27,7 @@ gtkhash (1.4+git20220617-1) unstable; urgency=medium
   * add d/clean
   * d/control:
       - Build-Depends: + librsvg2-bin, - intltool
+      - Build-Depends: + at-spi2-core, dh_auto_test need to use org.a11y.Bus
       - Update Homepage: https://gtkhash.org
   * d/rules: tune for new upstream version
       - add execute_before_dh_missing target
@@ -33,7 +35,7 @@ gtkhash (1.4+git20220617-1) unstable; urgency=medium
       - delete override_dh_makeshlibs target
       - comment export DH_VERBOSE=1
 
- -- xiao sheng wen <atzlinux@sina.com>  Mon, 15 Aug 2022 10:22:39 +0800
+ -- xiao sheng wen <atzlinux@sina.com>  Mon, 15 Aug 2022 16:58:57 +0800
 
 gtkhash (1.2-1) unstable; urgency=medium
 
