@@ -9,7 +9,10 @@ gtkhash (1.4+git20220617-1) unstable; urgency=medium
   * Bump Standards-Version: 4.6.1
   * update d/watch, use tags
   * New maintainer (Closes: #1015845)
-  * d/copyright: add 2022 xiao sheng wen <atzlinux@sina.com>
+  * d/copyright:
+      - add src/hash/md6/* MIT License
+      - update Upstream-contact email and year info
+      - add 2022 xiao sheng wen <atzlinux@sina.com>
   * New upstream version 1.4+git20220617 (Closes: #978830)
   * remove d/patches, not need
   * update *.install, rename metainfo.xml files name, add org.gtkhash prefix
@@ -30,7 +33,7 @@ gtkhash (1.4+git20220617-1) unstable; urgency=medium
       - delete override_dh_makeshlibs target
       - comment export DH_VERBOSE=1
 
- -- xiao sheng wen <atzlinux@sina.com>  Mon, 01 Aug 2022 17:30:51 +0800
+ -- xiao sheng wen <atzlinux@sina.com>  Mon, 15 Aug 2022 10:22:39 +0800
 
 gtkhash (1.2-1) unstable; urgency=medium
 
