@@ -1,3 +1,10 @@
+gtkhash (1.4+git20220617-2) unstable; urgency=medium
+
+  * d/clean: add config.log
+  * d/control: Build-Depends: add librsvg2-common, fix dh_auto_test error
+
+ -- xiao sheng wen <atzlinux@sina.com>  Tue, 16 Aug 2022 23:08:30 +0800
+
 gtkhash (1.4+git20220617-1) unstable; urgency=medium
 
   * Set debhelper-compat version in Build-Depends.
