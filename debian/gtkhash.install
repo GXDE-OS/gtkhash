@@ -1,8 +1,8 @@
+debian/gtkhash.xpm usr/share/pixmaps
 usr/bin/gtkhash
+usr/share/applications/org.gtkhash.gtkhash.desktop
 usr/share/glib-2.0/schemas/org.gtkhash.gschema.xml
 usr/share/glib-2.0/schemas/org.gtkhash.plugin.gschema.xml
-usr/share/metainfo/org.gtkhash.gtkhash.appdata.xml usr/share/metainfo
-usr/share/applications/org.gtkhash.gtkhash.desktop
 usr/share/icons/hicolor/*
 usr/share/locale/*
-debian/gtkhash.xpm usr/share/pixmaps
+usr/share/metainfo/org.gtkhash.gtkhash.appdata.xml usr/share/metainfo
