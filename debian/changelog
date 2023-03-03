@@ -1,3 +1,12 @@
+gtkhash (1.5-1) unstable; urgency=medium
+
+  * Bump Standards-Version: 4.6.2
+  * New upstream version 1.5
+  * Run wrap-and-sort -a -t
+  * Update-debian-copyright year to 2023
+
+ -- xiao sheng wen <atzlinux@sina.com>  Fri, 03 Mar 2023 11:40:40 +0800
+
 gtkhash (1.4+git20220617-3) unstable; urgency=medium
 
   [ Jesús Soto ]
