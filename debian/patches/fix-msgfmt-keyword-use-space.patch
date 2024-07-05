@@ -1,0 +1,29 @@
+Description: fix #1074731
+ msgfmt keyword should use --keyword=WORD , not use a space, --keyword WORD.
+Author: xiao sheng wen <atzlinux@sina.com>
+Bug-Debian: https://bugs.debian.org/1074731
+Forwarded: https://github.com/gtkhash/gtkhash/issues/175
+Last-Update: 2024-07-05
+
+---
+
+--- gtkhash-1.5.orig/data/caja/Makefile.am
++++ gtkhash-1.5/data/caja/Makefile.am
+@@ -8,4 +8,4 @@ EXTRA_DIST = \
+ CLEANFILES = $(cajaextensions_DATA)
+ 
+ %.caja-extension: %.caja-extension.in
+-	$(AM_V_GEN)$(MSGFMT) --desktop --keyword Name --keyword Description --template $< -d $(top_srcdir)/po -o $@
++	$(AM_V_GEN)$(MSGFMT) --desktop --keyword=Name --keyword=Description --template $< -d $(top_srcdir)/po -o $@
+--- gtkhash-1.5.orig/data/caja/meson.build
++++ gtkhash-1.5/data/caja/meson.build
+@@ -16,7 +16,7 @@ i18n.merge_file(
+     po_dir: po_dir,
+     type: 'desktop',
+     args: [
+-        '--keyword', 'Name',
+-        '--keyword', 'Description',
++        '--keyword=Name',
++        '--keyword=Description',
+     ]
+ )
