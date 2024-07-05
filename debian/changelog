@@ -1,3 +1,11 @@
+gtkhash (1.5-2) unstable; urgency=medium
+
+  * d/copyright: update year info to 2024
+  * d/control: Bump Standards-Version: 4.7.0, no changes needed
+  * add d/p/fix-msgfmt-keyword-use-space.patch (Closes: #1074731)
+
+ -- xiao sheng wen <atzlinux@sina.com>  Fri, 05 Jul 2024 17:40:53 +0800
+
 gtkhash (1.5-1) unstable; urgency=medium
 
   * Bump Standards-Version: 4.6.2
