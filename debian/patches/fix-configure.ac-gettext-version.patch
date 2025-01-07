@@ -1,0 +1,19 @@
+Description: fix FTBFS with gettext 0.23.x
+Author: xiao sheng wen <atzlinux@sina.com>
+Bug-Debian: https://bugs.debian.org/1092226
+Forwarded: not-needed
+Last-Update: 2025-01-07
+
+---
+
+--- gtkhash-1.5.orig/configure.ac
++++ gtkhash-1.5/configure.ac
+@@ -17,7 +17,7 @@ GETTEXT_PACKAGE="${PACKAGE}"
+ AC_SUBST([GETTEXT_PACKAGE])
+ AC_DEFINE_UNQUOTED([GETTEXT_PACKAGE], ["${GETTEXT_PACKAGE}"], [Define the gettext package])
+ AM_GNU_GETTEXT([external])
+-AM_GNU_GETTEXT_VERSION([0.19.7])
++AM_GNU_GETTEXT_REQUIRE_VERSION([0.21])
+ AM_CONDITIONAL([ENABLE_NLS], [test "${enable_nls}" != "no"])
+ 
+ GTKHASH_CFLAGS=""

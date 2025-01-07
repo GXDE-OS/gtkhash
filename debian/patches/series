@@ -1,1 +1,2 @@
 fix-msgfmt-keyword-use-space.patch
+fix-configure.ac-gettext-version.patch
