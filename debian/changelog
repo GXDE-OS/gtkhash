@@ -1,3 +1,9 @@
+gtkhash (1.5-3~exp1) experimental; urgency=medium
+
+  * add d/p/fix-configure.ac-gettext-version.patch(Closes: #1092226)
+
+ -- xiao sheng wen <atzlinux@sina.com>  Tue, 07 Jan 2025 08:58:19 +0800
+
 gtkhash (1.5-2) unstable; urgency=medium
 
   * d/copyright: update year info to 2024
