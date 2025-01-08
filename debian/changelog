@@ -1,3 +1,9 @@
+gtkhash (1.5-3~exp2) experimental; urgency=medium
+
+  * Build-Depends: add gettext (>= 0.23), autopoint (>= 0.23) for experimental
+
+ -- xiao sheng wen <atzlinux@debian.org>  Wed, 08 Jan 2025 10:07:28 +0800
+
 gtkhash (1.5-3~exp1) experimental; urgency=medium
 
   * add d/p/fix-configure.ac-gettext-version.patch(Closes: #1092226)
