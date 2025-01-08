@@ -1,3 +1,9 @@
+gtkhash (1.5-3~exp3) experimental; urgency=medium
+
+  * d/control: B-D add gettext-base (>= 0.23)
+
+ -- xiao sheng wen <atzlinux@debian.org>  Wed, 08 Jan 2025 10:19:37 +0800
+
 gtkhash (1.5-3~exp2) experimental; urgency=medium
 
   * Build-Depends: add gettext (>= 0.23), autopoint (>= 0.23) for experimental
