@@ -15,7 +15,6 @@ Build-Depends: at-spi2-core,
                nettle-dev,
                xauth,
                xvfb,
-               gettext (>= 0.23), gettext-base (>= 0.23), autopoint (>= 0.23),
 Standards-Version: 4.7.0
 Vcs-Browser: https://salsa.debian.org/debian/gtkhash
 Vcs-Git: https://salsa.debian.org/debian/gtkhash.git
